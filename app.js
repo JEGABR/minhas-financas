@@ -1,6 +1,7 @@
 const STORAGE_KEY = 'minhas_financas_v2_tx';
 const USER_NAME_KEY = 'minhas_financas_username';
 const CUSTOM_BANKS_KEY = 'minhas_financas_custom_banks';
+const CUSTOM_PEOPLE_KEY = 'minhas_financas_custom_people';
 const CHART_COLORS_KEY = 'minhas_financas_chart_colors';
 const UI_PREFS_KEY = 'minhas_financas_ui_prefs';
 
@@ -41,16 +42,61 @@ const BANK_COLORS = {
   'XP Investimentos': '#a16207',
   'Neon': '#00a4ef',
   'PagBank': '#65a30d',
-  'Dinheiro / Carteira': '#10b981'
+  'Dinheiro / Carteira': '#2d6a4f'
+};
+
+const PERSON_AVATAR_COLORS = [
+  '#334155',
+  '#0f766e',
+  '#6d28d9',
+  '#b45309',
+  '#be185d',
+  '#1d4ed8',
+  '#3f6212',
+  '#9a3412'
+];
+
+const DESIGN_MODELS = {
+  nordic: {
+    label: 'Nordic Paper',
+    defaultTheme: 'light',
+    incomeLight: '#15803d',
+    expenseLight: '#be123c',
+    incomeDark: '#34d399',
+    expenseDark: '#fb7185',
+    themeColorLight: '#F6F6F4',
+    themeColorDark: '#101012'
+  },
+  obsidian: {
+    label: 'Obsidian Mercury',
+    defaultTheme: 'dark',
+    incomeLight: '#0f8a5f',
+    expenseLight: '#d1384f',
+    incomeDark: '#3dd68c',
+    expenseDark: '#f4727e',
+    themeColorLight: '#F3F4F8',
+    themeColorDark: '#0C0D10'
+  },
+  earthy: {
+    label: 'Earthy Studio',
+    defaultTheme: 'light',
+    incomeLight: '#2d6a4f',
+    expenseLight: '#c05638',
+    incomeDark: '#52b788',
+    expenseDark: '#e07a5f',
+    themeColorLight: '#F4F0E8',
+    themeColorDark: '#121614'
+  }
 };
 
 const DEFAULT_CHART_COLORS = {
-  income: '#10b981',
-  expense: '#f43f5e'
+  income: '#15803d',
+  expense: '#be123c'
 };
 
 const DEFAULT_UI_PREFS = {
-  theme: 'dark',
+  designModel: 'nordic',
+  theme: 'light',
   activeView: 'visao-geral',
   selectedMonth: '10',
   selectedYear: 2026,
@@ -60,12 +106,23 @@ const DEFAULT_UI_PREFS = {
 
 let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 let customBanks = JSON.parse(localStorage.getItem(CUSTOM_BANKS_KEY)) || [];
+let customPeople = JSON.parse(localStorage.getItem(CUSTOM_PEOPLE_KEY)) || [];
 let userName = localStorage.getItem(USER_NAME_KEY) || 'Gabriel';
+let hasCustomChartColors = Boolean(localStorage.getItem(CHART_COLORS_KEY));
 let chartColors = JSON.parse(localStorage.getItem(CHART_COLORS_KEY)) || { ...DEFAULT_CHART_COLORS };
+
+const savedUiPrefsRaw = JSON.parse(localStorage.getItem(UI_PREFS_KEY)) || {};
 let uiPrefs = {
   ...DEFAULT_UI_PREFS,
-  ...(JSON.parse(localStorage.getItem(UI_PREFS_KEY)) || {})
+  ...savedUiPrefsRaw
 };
+
+// Se for um usuário migrando da versão anterior sem designModel salvo, inicia limpo no Nordic Paper (claro)
+if (!savedUiPrefsRaw.designModel || !DESIGN_MODELS[savedUiPrefsRaw.designModel]) {
+  uiPrefs.designModel = 'nordic';
+  uiPrefs.theme = DESIGN_MODELS.nordic.defaultTheme;
+}
+
 let selectedMonth = uiPrefs.selectedMonth || '10';
 let selectedYear = Number(uiPrefs.selectedYear) || 2026;
 let isInstallmentMode = false;
@@ -79,13 +136,105 @@ function setSelectedPeriod(month, year) {
   saveUiPrefs();
 }
 
-// Aplica o tema salvo imediatamente ao carregar o script
-document.documentElement.setAttribute('data-theme', uiPrefs.theme === 'light' ? 'light' : 'dark');
+function getModelDefaultChartColors(modelKey, themeKey) {
+  const cfg = DESIGN_MODELS[modelKey] || DESIGN_MODELS.nordic;
+  return themeKey === 'dark'
+    ? { income: cfg.incomeDark, expense: cfg.expenseDark }
+    : { income: cfg.incomeLight, expense: cfg.expenseLight };
+}
+
+function applyDesignModel(modelName, useModelDefaultTheme = false) {
+  const validModel = DESIGN_MODELS[modelName] ? modelName : 'nordic';
+  uiPrefs.designModel = validModel;
+  if (useModelDefaultTheme) {
+    uiPrefs.theme = DESIGN_MODELS[validModel].defaultTheme;
+  }
+  const activeTheme = uiPrefs.theme === 'dark' ? 'dark' : 'light';
+
+  document.documentElement.setAttribute('data-layout', validModel);
+  document.documentElement.setAttribute('data-theme', activeTheme);
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    const cfg = DESIGN_MODELS[validModel];
+    metaTheme.setAttribute('content', activeTheme === 'dark' ? cfg.themeColorDark : cfg.themeColorLight);
+  }
+
+  document.querySelectorAll('.model-pill[data-design-model]').forEach((btn) => {
+    btn.classList.toggle('active', btn.getAttribute('data-design-model') === validModel);
+  });
+
+  if (!hasCustomChartColors) {
+    chartColors = getModelDefaultChartColors(validModel, activeTheme);
+    if (typeof applyChartColors === 'function') applyChartColors();
+  }
+}
+
+// Aplica modelo e tema salvos imediatamente ao carregar o script
+applyDesignModel(uiPrefs.designModel, false);
 
 function saveUiPrefs() {
   uiPrefs.selectedMonth = selectedMonth;
   uiPrefs.selectedYear = selectedYear;
   localStorage.setItem(UI_PREFS_KEY, JSON.stringify(uiPrefs));
+}
+
+function saveCustomPeople() {
+  localStorage.setItem(CUSTOM_PEOPLE_KEY, JSON.stringify(customPeople));
+}
+
+function isPersonAccount(accountName) {
+  if (!accountName) return false;
+  const target = normalizeAgentText(String(accountName).trim());
+  return customPeople.some((p) => normalizeAgentText(String(p).trim()) === target);
+}
+
+function formatPersonName(rawName) {
+  const cleaned = String(rawName || '').trim().replace(/\s+/g, ' ');
+  if (!cleaned) return '';
+  const lowerConnectors = new Set(['da', 'de', 'do', 'dos', 'das', 'e']);
+  return cleaned
+    .split(' ')
+    .map((word, idx) => {
+      const lw = word.toLowerCase();
+      if (idx > 0 && lowerConnectors.has(lw)) return lw;
+      return lw.charAt(0).toUpperCase() + lw.slice(1);
+    })
+    .join(' ');
+}
+
+function registerPersonAccount(rawName) {
+  const formatted = formatPersonName(rawName);
+  if (!formatted) return '';
+  const norm = normalizeAgentText(formatted);
+  const existingBank = Object.keys(BANK_COLORS).find((b) => normalizeAgentText(b) === norm);
+  if (existingBank) return existingBank;
+
+  const existingPerson = customPeople.find((p) => normalizeAgentText(p) === norm);
+  if (existingPerson) return existingPerson;
+
+  customPeople.push(formatted);
+  saveCustomPeople();
+  return formatted;
+}
+
+function getAccountColor(accountName) {
+  if (BANK_COLORS[accountName]) return BANK_COLORS[accountName];
+  const str = String(accountName || 'Conta');
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 31 + str.charCodeAt(i)) % 997;
+  }
+  return PERSON_AVATAR_COLORS[Math.abs(hash) % PERSON_AVATAR_COLORS.length];
+}
+
+function getAccountInitials(accountName) {
+  const clean = String(accountName || 'C').trim();
+  const parts = clean.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return clean.slice(0, 2).toUpperCase();
 }
 
 /* ==========================================
@@ -278,7 +427,7 @@ function initAllMultiSelects() {
 
   createMultiSelect({
     selectId: 'bankFilter',
-    allLabel: 'Todos os bancos',
+    allLabel: 'Bancos e Pessoas',
     onChange: () => renderTransactionsList()
   });
 
@@ -290,7 +439,7 @@ function initAllMultiSelects() {
 
   createMultiSelect({
     selectId: 'payoffBankFilter',
-    allLabel: 'Todos os bancos',
+    allLabel: 'Bancos e Pessoas',
     onChange: () => renderPayoffDebtsView()
   });
 
@@ -302,7 +451,7 @@ function initAllMultiSelects() {
 
   createMultiSelect({
     selectId: 'tabFilterBank',
-    allLabel: 'Todos os bancos',
+    allLabel: 'Bancos e Pessoas',
     onChange: () => renderFilterTabView()
   });
 }
@@ -394,8 +543,32 @@ function parseAgentMoney(value) {
   return Math.round((Number(numeric) * multiplier + Number.EPSILON) * 100) / 100;
 }
 
+function getBotAccountOverride() {
+  const sel = document.getElementById('agentAccountSelect');
+  if (!sel) return null;
+  const val = sel.value;
+  if (!val || val === '__auto__') return null;
+
+  if (val === '__person__') {
+    const manualInput = document.getElementById('agentManualAccountInput');
+    const rawName = (manualInput?.value || '').trim();
+    return {
+      account: rawName ? formatPersonName(rawName) : '',
+      isPerson: true,
+      waitingForName: !rawName
+    };
+  }
+
+  return {
+    account: val,
+    isPerson: isPersonAccount(val),
+    waitingForName: false
+  };
+}
+
 function analyzeAgentCommand(rawInput) {
   const text = rawInput.trim();
+  const manualOverride = getBotAccountOverride();
   if (!text) return null;
 
   const lower = normalizeAgentText(text);
@@ -419,9 +592,20 @@ function analyzeAgentCommand(rawInput) {
   let startMonthNum = selectedMonth === 'all' ? 10 : parseInt(selectedMonth, 10);
   let startYearNum = selectedYear;
   const removedRanges = [];
+
+  // Datas relativas ("mês que vem", "próximo mês", "esse mês", "hoje")
+  const nextMonthMatch = lower.match(/\b(?:no\s+|pro\s+|para\s+o\s+)?(?:mes\s+que\s+vem|proximo\s+mes)\b/i);
+  const thisMonthMatch = lower.match(/\b(?:nesse\s+mes|neste\s+mes|esse\s+mes|este\s+mes|hoje)\b/i);
   const numericDateMatch = lower.match(/\b(0?[1-9]|1[0-2])\/(20\d{2})\b|\b(20\d{2})-(0?[1-9]|1[0-2])\b/);
 
-  if (numericDateMatch) {
+  if (nextMonthMatch) {
+    const nextPeriod = addMonthsToPeriod(startYearNum, startMonthNum, 1);
+    startMonthNum = parseInt(nextPeriod.month, 10);
+    startYearNum = nextPeriod.year;
+    removedRanges.push({ start: nextMonthMatch.index, length: nextMonthMatch[0].length });
+  } else if (thisMonthMatch) {
+    removedRanges.push({ start: thisMonthMatch.index, length: thisMonthMatch[0].length });
+  } else if (numericDateMatch) {
     startMonthNum = parseInt(numericDateMatch[1] || numericDateMatch[4], 10);
     startYearNum = parseInt(numericDateMatch[2] || numericDateMatch[3], 10);
     removedRanges.push({ start: numericDateMatch.index, length: numericDateMatch[0].length });
@@ -447,12 +631,14 @@ function analyzeAgentCommand(rawInput) {
   for (const range of [...removedRanges].sort((a, b) => b.start - a.start)) {
     workingText = maskAgentRange(workingText, range.start, range.length);
   }
+  const lowerWorking = normalizeAgentText(workingText);
 
   const plainAmountPattern = '(?:\\d{1,3}(?:[.\\s]\\d{3})+(?:,\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)(?:\\s*(?:mil|k))?';
   const amountPattern = `(?:r\\$\\s*)?${plainAmountPattern}`;
-  const installmentMatch = lower.match(
-    new RegExp(`\\b(?:(?:parcelad[oa]\\s+(?:em|de)|dividid[oa]\\s+em|em)\\s+)?(\\d{1,3})\\s*(vezes|x|parcelas?)\\b(?:\\s+de\\s+(${amountPattern}))?`, 'i')
-  ) || lower.match(/\bparcelad[oa]\s+em\s+(\d{1,3})\b/i);
+  const installmentMatch =
+    lowerWorking.match(
+      new RegExp(`\\b(?:(?:parcelad[oa]\\s+(?:em|de)|dividid[oa]\\s+em|em)\\s+)?(\\d{1,3})\\s*(vezes|x|parcelas?)\\b(?:\\s+(?:de\\s+)?(${amountPattern}))?`, 'i')
+    ) || lowerWorking.match(/\bparcelad[oa]\s+em\s+(\d{1,3})\b/i);
 
   let installments = 1;
   let isParcelado = false;
@@ -475,54 +661,133 @@ function analyzeAgentCommand(rawInput) {
   for (const range of [...removedRanges].sort((a, b) => b.start - a.start)) {
     textWithoutMetadata = maskAgentRange(textWithoutMetadata, range.start, range.length);
   }
+  const lowerWithoutMeta = normalizeAgentText(textWithoutMetadata);
 
   const bankAliases = [
-    { keywords: ['nubank', 'nu'], bank: 'Nubank' },
-    { keywords: ['itaú', 'itau'], bank: 'Itaú' },
-    { keywords: ['bradesco'], bank: 'Bradesco' },
-    { keywords: ['banco do brasil', 'bb'], bank: 'Banco do Brasil' },
-    { keywords: ['caixa econômica', 'caixa economica', 'caixa'], bank: 'Caixa Econômica' },
-    { keywords: ['santander'], bank: 'Santander' },
-    { keywords: ['banco inter', 'inter'], bank: 'Banco Inter' },
-    { keywords: ['c6 bank', 'c6'], bank: 'C6 Bank' },
-    { keywords: ['btg pactual', 'btg'], bank: 'BTG Pactual' },
-    { keywords: ['picpay'], bank: 'PicPay' },
-    { keywords: ['mercado pago'], bank: 'Mercado Pago' },
-    { keywords: ['sicredi'], bank: 'Sicredi' },
-    { keywords: ['sicoob'], bank: 'Sicoob' },
-    { keywords: ['xp investimentos', 'xp'], bank: 'XP Investimentos' },
-    { keywords: ['neon'], bank: 'Neon' },
-    { keywords: ['pagbank', 'pagseguro'], bank: 'PagBank' },
-    { keywords: ['dinheiro', 'carteira', 'espécie'], bank: 'Dinheiro / Carteira' }
+    { keywords: ['nubank', 'nu'], bank: 'Nubank', isPerson: false },
+    { keywords: ['itaú', 'itau'], bank: 'Itaú', isPerson: false },
+    { keywords: ['bradesco'], bank: 'Bradesco', isPerson: false },
+    { keywords: ['banco do brasil', 'bb'], bank: 'Banco do Brasil', isPerson: false },
+    { keywords: ['caixa econômica', 'caixa economica', 'caixa'], bank: 'Caixa Econômica', isPerson: false },
+    { keywords: ['santander'], bank: 'Santander', isPerson: false },
+    { keywords: ['banco inter', 'inter'], bank: 'Banco Inter', isPerson: false },
+    { keywords: ['c6 bank', 'c6'], bank: 'C6 Bank', isPerson: false },
+    { keywords: ['btg pactual', 'btg'], bank: 'BTG Pactual', isPerson: false },
+    { keywords: ['picpay'], bank: 'PicPay', isPerson: false },
+    { keywords: ['mercado pago'], bank: 'Mercado Pago', isPerson: false },
+    { keywords: ['sicredi'], bank: 'Sicredi', isPerson: false },
+    { keywords: ['sicoob'], bank: 'Sicoob', isPerson: false },
+    { keywords: ['xp investimentos', 'xp'], bank: 'XP Investimentos', isPerson: false },
+    { keywords: ['neon'], bank: 'Neon', isPerson: false },
+    { keywords: ['pagbank', 'pagseguro'], bank: 'PagBank', isPerson: false },
+    { keywords: ['dinheiro', 'carteira', 'espécie'], bank: 'Dinheiro / Carteira', isPerson: false }
   ];
 
   customBanks.forEach((cb) => {
-    bankAliases.unshift({ keywords: [cb], bank: cb });
+    bankAliases.unshift({ keywords: [cb], bank: cb, isPerson: false });
+  });
+  customPeople.forEach((cp) => {
+    bankAliases.unshift({ keywords: [cp], bank: cp, isPerson: true });
   });
   bankAliases.forEach((item) => {
     item.normalizedKeywords = item.keywords.map(normalizeAgentText);
   });
-  bankAliases.sort((a, b) => Math.max(...b.normalizedKeywords.map((word) => word.length)) - Math.max(...a.normalizedKeywords.map((word) => word.length)));
+  bankAliases.sort(
+    (a, b) =>
+      Math.max(...b.normalizedKeywords.map((word) => word.length)) -
+      Math.max(...a.normalizedKeywords.map((word) => word.length))
+  );
 
   let detectedBank = 'Nubank';
-  const matchedBanks = new Set();
-  for (const item of bankAliases) {
-    for (const keyword of item.normalizedKeywords) {
-      const escapedKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
-      const match = lower.match(new RegExp(`\\b${escapedKeyword}\\b`, 'i'));
-      if (match) {
-        matchedBanks.add(item.bank);
-        removedRanges.push({ start: match.index, length: match[0].length });
-        break;
+  let detectedIsPerson = false;
+  let detectedNewPerson = false;
+
+  if (manualOverride) {
+    if (manualOverride.waitingForName) {
+      detectedBank = 'Pessoa (informar nome)';
+      detectedIsPerson = true;
+      warnings.push('Digite o nome da pessoa no campo "Nome de quem pagar" ao lado.');
+    } else {
+      detectedBank = manualOverride.account;
+      detectedIsPerson = manualOverride.isPerson;
+      detectedNewPerson = manualOverride.isPerson && !isPersonAccount(manualOverride.account);
+    }
+  } else {
+    const matchedEntries = new Map();
+    for (const item of bankAliases) {
+      for (const keyword of item.normalizedKeywords) {
+        const escapedKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+        const match = lowerWithoutMeta.match(new RegExp(`\\b${escapedKeyword}\\b`, 'i'));
+        if (match) {
+          matchedEntries.set(item.bank, item.isPerson);
+          removedRanges.push({ start: match.index, length: match[0].length });
+          break;
+        }
       }
     }
-  }
-  if (matchedBanks.size > 1) {
-    errors.push(`Encontrei mais de um banco (${Array.from(matchedBanks).join(', ')}). Informe apenas um.`);
-  } else if (matchedBanks.size === 1) {
-    detectedBank = Array.from(matchedBanks)[0];
-  } else {
-    warnings.push('Nenhum banco identificado; será usado Nubank como padrão.');
+
+    if (matchedEntries.size > 1) {
+      errors.push(`Encontrei mais de uma conta/pessoa (${Array.from(matchedEntries.keys()).join(', ')}). Informe apenas uma.`);
+    } else if (matchedEntries.size === 1) {
+      const [[accName, isP]] = Array.from(matchedEntries.entries());
+      detectedBank = accName;
+      detectedIsPerson = Boolean(isP);
+    } else {
+      // Tenta detectar pessoa para pagar no texto natural: "para João", "pro Pedro", "pra Maria", "devo Ana"
+      const personStopWords = new Set([
+        'vista', 'avista', 'pagar', 'quitar', 'dividir', 'parcelar', 'parcelado', 'parcelada',
+        'casa', 'aluguel', 'mercado', 'supermercado', 'compras', 'compra', 'conta', 'divida',
+        'cartao', 'credito', 'debito', 'banco', 'pix', 'dinheiro', 'reais', 'real', 'mes', 'ano',
+        'janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+        'jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez',
+        'hoje', 'amanha', 'ontem', 'semana', 'trabalho', 'empresa', 'faculdade', 'escola', 'curso',
+        'carro', 'moto', 'viagem', 'lazer', 'saude', 'internet', 'luz', 'agua', 'gas', 'energia',
+        'o', 'a', 'os', 'as', 'um', 'uma', 'de', 'do', 'da', 'em', 'no', 'na', 'por', 'com'
+      ]);
+
+      const personPatterns = [
+        /\b(?:para\s+o|para\s+a|para|pro|pra|p\/|ao|a)\s+([a-záàâãéêíóôõúç]{2,}(?:\s+(?:da|de|do|dos|das)?\s*[a-záàâãéêíóôõúç]{2,})?)/i,
+        /\b(?:devo|devendo)\s+(?:para\s+|pro\s+|pra\s+|ao\s+|a\s+)?([a-záàâãéêíóôõúç]{2,}(?:\s+[a-záàâãéêíóôõúç]{2,})?)/i
+      ];
+
+      let matchedPerson = null;
+      for (const regex of personPatterns) {
+        const m = textWithoutMetadata.match(regex);
+        if (!m) continue;
+        // Evita falso positivo com a preposição solta "a vista"
+        if (/^a\s+vista$/i.test(normalizeAgentText(m[0]))) continue;
+
+        const rawCandidate = m[1].trim();
+        const candidateWords = rawCandidate.split(/\s+/);
+        // Remove palavras finais que sejam stop words (ex: "João em" ou "Maria parcelado")
+        const keptWords = [];
+        for (const w of candidateWords) {
+          const nw = normalizeAgentText(w);
+          if (personStopWords.has(nw)) break;
+          keptWords.push(w);
+        }
+        if (keptWords.length === 0) continue;
+
+        const candidateName = formatPersonName(keptWords.join(' '));
+        if (candidateName.length >= 2) {
+          const fullStart = m.index;
+          const keptSegment = keptWords.join(' ');
+          const innerPos = m[0].toLowerCase().indexOf(keptSegment.toLowerCase());
+          const cutLen = innerPos >= 0 ? innerPos + keptSegment.length : m[0].length;
+          matchedPerson = { name: candidateName, start: fullStart, length: cutLen };
+          break;
+        }
+      }
+
+      if (matchedPerson) {
+        detectedBank = matchedPerson.name;
+        detectedIsPerson = true;
+        detectedNewPerson = true;
+        removedRanges.push({ start: matchedPerson.start, length: matchedPerson.length });
+      } else {
+        warnings.push('Nenhuma conta/pessoa identificada; será usado Nubank (ou escolha no seletor ao lado).');
+      }
+    }
   }
 
   let textWithoutBanks = text;
@@ -570,11 +835,11 @@ function analyzeAgentCommand(rawInput) {
     textWithoutBanks = maskAgentRange(textWithoutBanks, selectedAmount.start, selectedAmount.length);
   }
   if (amount <= 0 && !errors.length) {
-    warnings.push('Informe um valor maior que zero para concluir o lançamento.');
+    warnings.push('Informe um valor (ex: 150 ou R$ 150) ou clique em Lançar para preencher no formulário.');
   }
 
   const isIncome = /\b(recebi|receber|salario|ganhei|ganhar|receita|entrada|freelance|rendimento|vendi|venda)\b/i.test(lower);
-  const isExpenseVerb = /\b(paguei|pagar|gastei|gastar|comprei|comprar|despesa|debito|debitei)\b/i.test(lower);
+  const isExpenseVerb = /\b(paguei|pagar|gastei|gastar|comprei|comprar|despesa|debito|debitei|devo|devendo)\b/i.test(lower);
   if (isIncome && isExpenseVerb) {
     errors.push('O comando mistura uma entrada e uma despesa. Descreva apenas um tipo de lançamento.');
   }
@@ -583,36 +848,47 @@ function analyzeAgentCommand(rawInput) {
 
   if (isIncome) {
     category = 'Receita';
-  } else if (/\b(mercado|supermercado|ifood|restaurante|lanche|alimentacao|padaria|feira|comida)\b/i.test(lower)) {
+  } else if (/\b(mercado|supermercado|ifood|restaurante|lanche|alimentacao|padaria|feira|comida|pizza|jantar|almoco)\b/i.test(lower)) {
     category = 'Alimentação';
   } else if (/\b(aluguel|condominio|luz|energia|agua|internet|moradia|casa|gas|iptu)\b/i.test(lower)) {
     category = 'Moradia';
-  } else if (/\b(uber|99|gasolina|combustivel|transporte|onibus|metro|carro|ipva|oficina)\b/i.test(lower)) {
+  } else if (/\b(uber|99|gasolina|combustivel|transporte|onibus|metro|carro|ipva|oficina|mecanico)\b/i.test(lower)) {
     category = 'Transporte';
-  } else if (/\b(netflix|spotify|assinatura|mensalidade|cloud|streaming|plano)\b/i.test(lower)) {
+  } else if (/\b(netflix|spotify|assinatura|mensalidade|cloud|streaming|plano|celular|vivo|claro|tim)\b/i.test(lower)) {
     category = 'Assinaturas';
-  } else if (/\b(academia|farmacia|medico|saude|lazer|cinema|viagem|jogo)\b/i.test(lower)) {
+  } else if (/\b(academia|farmacia|medico|saude|lazer|cinema|viagem|jogo|dentista)\b/i.test(lower)) {
     category = 'Lazer';
   } else if (/\b(curso|faculdade|escola|livro|educacao)\b/i.test(lower)) {
     category = 'Educação';
-  } else if (/\b(emprestimo|consignado|financiamento|credito\s+pessoal)\b/i.test(lower)) {
+  } else if (/\b(emprestimo|consignado|financiamento|credito\s+pessoal|devo|devendo|emprestei)\b/i.test(lower)) {
     category = 'Empréstimo';
-  } else if (/\b(compra|compras|loja|roupa|vestuario|eletronico|presente|acessorio)\b/i.test(lower)) {
+  } else if (detectedIsPerson && !/\b(compra|compras|loja|roupa|eletronico|presente)\b/i.test(lower)) {
+    category = 'Outros';
+  } else if (/\b(compra|compras|loja|roupa|vestuario|eletronico|presente|acessorio|tv|geladeira|notebook)\b/i.test(lower)) {
     category = 'Compras';
-  } else if (!isIncome) {
-    warnings.push('Categoria não identificada; será usada a categoria Compras.');
   }
 
   let cleanDescription = textWithoutBanks;
   if (selectedAmount) {
     cleanDescription = maskAgentRange(cleanDescription, selectedAmount.start, selectedAmount.length);
   }
-  let cleanDesc = cleanDescription.replace(/[àa]\s+vista/gi, ' ').replace(
-    /\b(coloque|coloca|adicione|adiciona|lance|lanca|registre|registra|comprei|comprar|paguei|pagar|gastei|gastar|recebi|receber|ganhei|ganhar|vendi|essa|esse|esta|este|uma|um|divida|conta|gasto|despesa|compra|parcelada|parcelado|dividida|dividido|avista|[àa]\s*vista|no\s+valor\s+de|valor\s+de|por|reais|real|r\$|no\s+banco|na\s+conta|no\s+cart[ãa]o|no|na|em|de|do|da|vezes|parcelas?)\b/gi,
-    ' '
-  ).replace(/\s+/g, ' ').trim();
+  let cleanDesc = cleanDescription
+    .replace(/[àa]\s+vista/gi, ' ')
+    .replace(
+      /\b(coloque|coloca|adicione|adiciona|lance|lanca|registre|registra|comprei|comprar|paguei|pagar|gastei|gastar|recebi|receber|ganhei|ganhar|vendi|devo|devendo|essa|esse|esta|este|uma|um|divida|conta|gasto|despesa|compra|parcelada|parcelado|dividida|dividido|avista|[àa]\s*vista|no\s+valor\s+de|valor\s+de|por|reais|real|r\$|no\s+banco|na\s+conta|no\s+cart[ãa]o|para|pro|pra|ao|no|na|em|de|do|da|vezes|parcelas?)\b/gi,
+      ' '
+    )
+    .replace(/\s+/g, ' ')
+    .trim();
+
   if (!cleanDesc) {
-    cleanDesc = isIncome ? 'Receita' : isParcelado ? 'Dívida Parcelada' : 'Despesa';
+    cleanDesc = isIncome
+      ? 'Receita'
+      : detectedIsPerson
+      ? `Pagamento ${detectedBank}`
+      : isParcelado
+      ? 'Dívida Parcelada'
+      : 'Despesa';
   } else {
     cleanDesc = cleanDesc.charAt(0).toUpperCase() + cleanDesc.slice(1);
   }
@@ -636,6 +912,9 @@ function analyzeAgentCommand(rawInput) {
     isParcelado,
     isParcelValueMode,
     detectedBank,
+    detectedIsPerson,
+    detectedNewPerson,
+    waitingForPersonName: Boolean(manualOverride?.waitingForName),
     type,
     category,
     startMonthNum,
@@ -643,6 +922,39 @@ function analyzeAgentCommand(rawInput) {
     errors,
     warnings
   };
+}
+
+function openModalFromParsedAgent(parsed) {
+  if (!parsed) return;
+  openNewModal();
+  document.getElementById('txDescription').value = parsed.cleanDesc;
+  if (parsed.amount > 0) {
+    document.getElementById('txAmount').value = parsed.isParcelado ? parsed.totalAmount : parsed.amount;
+  }
+  document.getElementById('txType').value = parsed.type;
+  document.getElementById('txCategory').value = parsed.category;
+
+  const txAccountEl = document.getElementById('txAccount');
+  if (parsed.waitingForPersonName) {
+    txAccountEl.value = '__person__';
+    txAccountEl.dispatchEvent(new Event('change'));
+  } else if (parsed.detectedIsPerson && !getAllBanks().includes(parsed.detectedBank)) {
+    txAccountEl.value = '__person__';
+    txAccountEl.dispatchEvent(new Event('change'));
+    document.getElementById('txCustomAccount').value = parsed.detectedBank;
+  } else {
+    txAccountEl.value = parsed.detectedBank;
+    txAccountEl.dispatchEvent(new Event('change'));
+  }
+
+  document.getElementById('txStartMonth').value = String(parsed.startMonthNum).padStart(2, '0');
+  document.getElementById('txStartYear').value = parsed.startYearNum;
+  if (parsed.isParcelado) {
+    document.getElementById('btnModeParcelado').click();
+    document.getElementById('txInstallments').value = parsed.installments;
+    document.getElementById('txValueMode').value = 'total';
+    updateInstallmentPreview();
+  }
 }
 
 function updateAgentLivePreview() {
@@ -662,27 +974,73 @@ function updateAgentLivePreview() {
   const firstP = addMonthsToPeriod(parsed.startYearNum, parsed.startMonthNum, 0);
   const lastP = addMonthsToPeriod(parsed.startYearNum, parsed.startMonthNum, parsed.installments - 1);
 
-  const modalityText = parsed.isParcelado
-    ? `Parcelado em <strong>${parsed.installments}x de ${formatBRL(parsed.parcelAmount)}</strong> (Total: ${formatBRL(parsed.totalAmount)}) • ${formatPeriodLabel(firstP.periodKey)} a ${formatPeriodLabel(lastP.periodKey)}`
-    : `À vista: <strong>${formatBRL(parsed.amount)}</strong> • ${formatPeriodLabel(firstP.periodKey)}`;
+  const periodChipText = parsed.isParcelado
+    ? `${formatPeriodLabel(firstP.periodKey)} – ${formatPeriodLabel(lastP.periodKey)}`
+    : formatPeriodLabel(firstP.periodKey);
 
-  const errorsHtml = parsed.errors.map((error) => `<div>⚠️ ${escapeAgentHtml(error)}</div>`).join('');
-  const warningsHtml = parsed.warnings.map((warning) => `<div>ℹ️ ${escapeAgentHtml(warning)}</div>`).join('');
-  previewEl.innerHTML = `${parsed.errors.length ? errorsHtml : `🔎 <strong>Entendido pelo Agente:</strong> Item: <strong>"${escapedDescription}"</strong> | ${modalityText} | Banco: <strong>${escapedBank}</strong> | Categoria: <strong>${escapedCategory}</strong>`}${warningsHtml}`;
+  const valueChipText =
+    parsed.amount <= 0
+      ? 'Definir valor'
+      : parsed.isParcelado
+      ? `${parsed.installments}x de ${formatBRL(parsed.parcelAmount)} · Total ${formatBRL(parsed.totalAmount)}`
+      : `À vista · ${formatBRL(parsed.amount)}`;
+
+  const errorsHtml = parsed.errors
+    .map((error) => `<div class="agent-preview-error">Atenção: ${escapeAgentHtml(error)}</div>`)
+    .join('');
+
+  const warningsHtml = parsed.warnings.length
+    ? `<div class="agent-preview-notes">${parsed.warnings.map((w) => `<span>• ${escapeAgentHtml(w)}</span>`).join('')}</div>`
+    : '';
+
+  const typeChipClass = parsed.type === 'income' ? 'preview-chip-income' : 'preview-chip-expense';
+  const typeChipLabel = parsed.type === 'income' ? 'Receita' : 'Despesa';
+  const accountChipClass = parsed.detectedIsPerson ? 'preview-chip-person' : '';
+  const accountPrefix = parsed.detectedIsPerson ? '👤 Pagar:' : 'Conta:';
+
+  const summaryRow = parsed.errors.length
+    ? errorsHtml
+    : `
+      <div class="agent-preview-row">
+        <div class="agent-preview-chips">
+          <span class="preview-chip ${typeChipClass}">${typeChipLabel}</span>
+          <span class="preview-chip"><span class="preview-chip-label">Item:</span> ${escapedDescription}</span>
+          <span class="preview-chip">${valueChipText}</span>
+          <span class="preview-chip ${accountChipClass}"><span class="preview-chip-label">${accountPrefix}</span> ${escapedBank}</span>
+          <span class="preview-chip"><span class="preview-chip-label">Cat.:</span> ${escapedCategory}</span>
+          <span class="preview-chip">${periodChipText}</span>
+        </div>
+        <button type="button" id="btnAgentOpenForm" class="btn-icon-sm">Ajustar no formulário</button>
+      </div>
+    `;
+
+  previewEl.innerHTML = `${summaryRow}${warningsHtml}`;
   previewEl.classList.remove('hidden');
   previewEl.classList.toggle('has-error', parsed.errors.length > 0);
   document.getElementById('agentCommandInput').toggleAttribute('aria-invalid', parsed.errors.length > 0);
+
+  const openFormBtn = document.getElementById('btnAgentOpenForm');
+  if (openFormBtn) {
+    openFormBtn.addEventListener('click', () => openModalFromParsedAgent(parsed));
+  }
 }
 
 function parseAndExecuteAgentCommand(rawInput) {
   const parsed = analyzeAgentCommand(rawInput);
-  if (!parsed) return;
+  if (!parsed) return false;
   if (parsed.errors.length) {
-    showAgentFeedback(`⚠️ Não lancei: ${parsed.errors.map(escapeAgentHtml).join(' ')}`, false);
+    showAgentFeedback(`Não foi possível lançar: ${parsed.errors.map(escapeAgentHtml).join(' ')}`, false);
     return false;
   }
 
-  const {
+  if (parsed.waitingForPersonName) {
+    const manualInput = document.getElementById('agentManualAccountInput');
+    manualInput?.focus();
+    showAgentFeedback('Digite o nome da pessoa que você precisa pagar no campo ao lado antes de lançar.', false);
+    return false;
+  }
+
+  let {
     cleanDesc,
     amount,
     parcelAmount,
@@ -690,6 +1048,7 @@ function parseAndExecuteAgentCommand(rawInput) {
     installments,
     isParcelado,
     detectedBank,
+    detectedIsPerson,
     type,
     category,
     startMonthNum,
@@ -697,27 +1056,22 @@ function parseAndExecuteAgentCommand(rawInput) {
   } = parsed;
 
   if (amount <= 0) {
-    openNewModal();
-    document.getElementById('txDescription').value = cleanDesc;
-    document.getElementById('txType').value = type;
-    document.getElementById('txCategory').value = category;
-    document.getElementById('txAccount').value = detectedBank;
-    document.getElementById('txStartMonth').value = String(startMonthNum).padStart(2, '0');
-    document.getElementById('txStartYear').value = startYearNum;
-    if (isParcelado) {
-      document.getElementById('btnModeParcelado').click();
-      document.getElementById('txInstallments').value = installments;
-      updateInstallmentPreview();
-    }
+    openModalFromParsedAgent(parsed);
     setTimeout(() => document.getElementById('txAmount').focus(), 50);
     showAgentFeedback(
-      `🤖 Preparei o lançamento <strong>"${escapeAgentHtml(cleanDesc)}"</strong> ${isParcelado ? `parcelado em <strong>${installments}x</strong>` : 'à vista'} (${escapeAgentHtml(detectedBank)}). Digite apenas o valor em R$ para confirmar!`,
+      `Preparei <strong>"${escapeAgentHtml(cleanDesc)}"</strong> (${escapeAgentHtml(detectedBank)}). Informe apenas o valor em R$ para salvar.`,
       false
     );
     return true;
   }
 
+  // Se for pessoa nova, salva automaticamente em Pessoas a Pagar
+  if (detectedIsPerson) {
+    detectedBank = registerPersonAccount(detectedBank) || detectedBank;
+  }
+
   lastAgentBatchIds = [];
+  const accountDisplay = detectedIsPerson ? `👤 ${escapeAgentHtml(detectedBank)}` : escapeAgentHtml(detectedBank);
 
   if (!isParcelado) {
     const period = addMonthsToPeriod(startYearNum, startMonthNum, 0);
@@ -742,7 +1096,7 @@ function parseAndExecuteAgentCommand(rawInput) {
     saveTransactions();
     refreshDashboard();
     showAgentFeedback(
-      `🤖 <strong>Agente:</strong> Lancei <strong>"${escapeAgentHtml(cleanDesc)}"</strong> à vista no valor de <strong>${formatBRL(parcelAmount)}</strong> (${escapeAgentHtml(detectedBank)} • ${escapeAgentHtml(category)}) em ${formatPeriodLabel(period.periodKey)}.`,
+      `Lançado <strong>"${escapeAgentHtml(cleanDesc)}"</strong> à vista — <strong>${formatBRL(parcelAmount)}</strong> (${accountDisplay} · ${escapeAgentHtml(category)}) em ${formatPeriodLabel(period.periodKey)}.`,
       true
     );
   } else {
@@ -776,10 +1130,20 @@ function parseAndExecuteAgentCommand(rawInput) {
     saveTransactions();
     refreshDashboard();
     showAgentFeedback(
-      `🤖 <strong>Agente:</strong> Lancei <strong>"${escapeAgentHtml(cleanDesc)}"</strong> parcelado em <strong>${installments}x de ${formatBRL(parcelAmount)}</strong> (Total: ${formatBRL(totalAmount)}) no <strong>${escapeAgentHtml(detectedBank)}</strong> — de ${formatPeriodLabel(firstP.periodKey)} até ${formatPeriodLabel(lastP.periodKey)}!`,
+      `Lançado <strong>"${escapeAgentHtml(cleanDesc)}"</strong> em <strong>${installments}x de ${formatBRL(parcelAmount)}</strong> (Total: ${formatBRL(totalAmount)}) — <strong>${accountDisplay}</strong> (${formatPeriodLabel(firstP.periodKey)} a ${formatPeriodLabel(lastP.periodKey)}).`,
       true
     );
   }
+
+  // Limpa o campo manual do Bot e volta o seletor para Automático após lançar
+  const manualInput = document.getElementById('agentManualAccountInput');
+  const sel = document.getElementById('agentAccountSelect');
+  if (manualInput && !manualInput.classList.contains('hidden')) {
+    manualInput.value = '';
+    manualInput.classList.add('hidden');
+    if (sel) sel.value = '__auto__';
+  }
+
   return true;
 }
 
@@ -810,7 +1174,13 @@ function formatBRL(value) {
 }
 
 function getAllBanks() {
-  const base = Object.keys(BANK_COLORS);
+  const base = [];
+  customPeople.forEach((p) => {
+    if (!base.includes(p)) base.push(p);
+  });
+  Object.keys(BANK_COLORS).forEach((b) => {
+    if (!base.includes(b)) base.push(b);
+  });
   customBanks.forEach((b) => {
     if (!base.includes(b)) base.push(b);
   });
@@ -824,7 +1194,7 @@ function renderUserName() {
   const cleanName = userName.trim() || 'Usuário';
   document.getElementById('userNameDisplay').textContent = cleanName;
   document.getElementById('userAvatar').textContent = cleanName.charAt(0).toUpperCase();
-  document.getElementById('welcomeTitle').textContent = `Olá, ${cleanName} 👋`;
+  document.getElementById('welcomeTitle').textContent = `Olá, ${cleanName}`;
 }
 
 function addMonthsToPeriod(startYear, startMonth, offset) {
@@ -870,33 +1240,88 @@ function populateYearSelectors() {
 }
 
 function populateBankSelectors() {
-  const banks = getAllBanks();
+  const allAccounts = getAllBanks();
+  const peopleList = allAccounts.filter((acc) => isPersonAccount(acc));
+  const banksList = allAccounts.filter((acc) => !isPersonAccount(acc));
+
+  const formatAccountOptionLabel = (acc) => (isPersonAccount(acc) ? `👤 ${acc}` : acc);
 
   ['bankFilter', 'tabFilterBank', 'payoffBankFilter'].forEach((selectId) => {
     const el = document.getElementById(selectId);
     if (!el) return;
     const currentVal = el.value || 'all';
     el.innerHTML =
-      `<option value="all">Todos os bancos</option>` +
-      banks.map((b) => `<option value="${b}">${b}</option>`).join('');
-    if (banks.includes(currentVal) || currentVal === 'all') {
+      `<option value="all">Bancos e Pessoas</option>` +
+      allAccounts
+        .map((b) => `<option value="${escapeAgentHtml(b)}">${escapeAgentHtml(formatAccountOptionLabel(b))}</option>`)
+        .join('');
+    if (allAccounts.includes(currentVal) || currentVal === 'all') {
       el.value = currentVal;
     }
   });
 
+  // Modal: Conta / Banco ou Pessoa a Pagar
   const txAccount = document.getElementById('txAccount');
-  const currentModalVal = txAccount.value;
-  txAccount.innerHTML =
-    banks.map((b) => `<option value="${b}">${b}</option>`).join('') +
-    `<option value="__custom__">+ Outro banco ou conta...</option>`;
-  if (banks.includes(currentModalVal)) {
-    txAccount.value = currentModalVal;
+  if (txAccount) {
+    const currentModalVal = txAccount.value;
+    const peopleGroupHtml = peopleList.length
+      ? `<optgroup label="👤 Pessoas a Pagar">${peopleList
+          .map((p) => `<option value="${escapeAgentHtml(p)}">👤 ${escapeAgentHtml(p)}</option>`)
+          .join('')}</optgroup>`
+      : '';
+    const banksGroupHtml = `<optgroup label="🏦 Bancos & Contas">${banksList
+      .map((b) => `<option value="${escapeAgentHtml(b)}">${escapeAgentHtml(b)}</option>`)
+      .join('')}</optgroup>`;
+
+    txAccount.innerHTML =
+      `<option value="__person__">👤 Pessoa para pagar (digitar nome)...</option>` +
+      `<option value="__custom__">+ Outro banco ou conta...</option>` +
+      peopleGroupHtml +
+      banksGroupHtml;
+
+    if (allAccounts.includes(currentModalVal) || currentModalVal === '__person__' || currentModalVal === '__custom__') {
+      txAccount.value = currentModalVal;
+    } else {
+      txAccount.value = 'Nubank';
+    }
   }
 
-  // Atualiza opções nos MultiSelects de Banco
+  // Bot rápido: seletor integrado de Banco ou Pessoa
+  const agentAccountSelect = document.getElementById('agentAccountSelect');
+  if (agentAccountSelect) {
+    const currentBotVal = agentAccountSelect.value || '__auto__';
+    const peopleGroupHtml = peopleList.length
+      ? `<optgroup label="👤 Pessoas Salvas">${peopleList
+          .map((p) => `<option value="${escapeAgentHtml(p)}">👤 ${escapeAgentHtml(p)}</option>`)
+          .join('')}</optgroup>`
+      : '';
+    const banksGroupHtml = `<optgroup label="🏦 Bancos & Contas">${banksList
+      .map((b) => `<option value="${escapeAgentHtml(b)}">${escapeAgentHtml(b)}</option>`)
+      .join('')}</optgroup>`;
+
+    agentAccountSelect.innerHTML =
+      `<option value="__auto__">Conta: Automática</option>` +
+      `<option value="__person__">👤 Pessoa (digitar nome)...</option>` +
+      peopleGroupHtml +
+      banksGroupHtml;
+
+    if (
+      currentBotVal === '__auto__' ||
+      currentBotVal === '__person__' ||
+      allAccounts.includes(currentBotVal)
+    ) {
+      agentAccountSelect.value = currentBotVal;
+    } else {
+      agentAccountSelect.value = '__auto__';
+    }
+  }
+
+  // Atualiza opções nos MultiSelects de Banco/Pessoa
   ['bankFilter', 'payoffBankFilter', 'tabFilterBank'].forEach((id) => {
     if (multiSelectInstances[id]) {
-      multiSelectInstances[id].setOptions(banks.map((b) => ({ value: b, label: b })));
+      multiSelectInstances[id].setOptions(
+        allAccounts.map((b) => ({ value: b, label: formatAccountOptionLabel(b) }))
+      );
     }
   });
 }
@@ -1103,8 +1528,13 @@ function getInstallmentGroupStats(tx) {
 
 function createTransactionCardHTML(tx, selectionContext = '') {
   const isIncome = tx.type === 'income';
-  const bankColor = BANK_COLORS[tx.account] || '#6366f1';
+  const isPerson = isPersonAccount(tx.account);
+  const bankColor = getAccountColor(tx.account);
+  const initials = getAccountInitials(tx.account);
   const isPaid = Boolean(tx.isPaid);
+  const safeDesc = escapeAgentHtml(tx.description);
+  const safeAccount = escapeAgentHtml(tx.account);
+  const safeCategory = escapeAgentHtml(tx.category);
 
   let pct = tx.isInstallment
     ? Math.round((tx.installmentNumber / tx.totalInstallments) * 100)
@@ -1114,26 +1544,26 @@ function createTransactionCardHTML(tx, selectionContext = '') {
   if (tx.isInstallment) {
     const stats = getInstallmentGroupStats(tx);
     if (stats) {
-      groupExtraMeta = `<span class="tx-card-meta">• Pagas: <strong>${stats.paidCount}/${stats.totalCount}</strong> • Falta quitar: <strong>${formatBRL(stats.remainingAmount)}</strong></span>`;
+      groupExtraMeta = `<span class="tx-card-meta">· Pagas ${stats.paidCount}/${stats.totalCount} · Restante ${formatBRL(stats.remainingAmount)}</span>`;
     }
   }
 
   const modalityBadge = tx.isInstallment
-    ? `<span class="badge-installment">Parcela ${tx.installmentNumber}/${tx.totalInstallments} (${pct}%)</span>`
+    ? `<span class="badge-installment">Parcela ${tx.installmentNumber}/${tx.totalInstallments}</span>`
     : `<span class="badge-avista">À vista</span>`;
 
   const paidStatusBadge = tx.isInstallment || isPaid
     ? isPaid
-      ? `<span class="badge-paid">✅ Paga / Adiantada</span>`
-      : `<span class="badge-pending">⏳ Pendente</span>`
+      ? `<span class="badge-paid">Paga</span>`
+      : `<span class="badge-pending">Em aberto</span>`
     : '';
 
   const detailButton = tx.isInstallment
-    ? `<button type="button" class="btn-action" data-detail-id="${tx.id}" title="Ver todas as parcelas, simular adiantamento ou quitar tudo">📋 Parcelas / Adiantar</button>`
+    ? `<button type="button" class="btn-action" data-detail-id="${tx.id}" title="Ver todas as parcelas, simular adiantamento ou quitar tudo">Parcelas</button>`
     : '';
 
   const quickPayButton = !isIncome
-    ? `<button type="button" class="btn-action" data-quick-toggle-paid-id="${tx.id}" title="${isPaid ? 'Voltar para Em Aberto' : 'Marcar esta despesa como Paga'}">${isPaid ? '↩️ Em aberto' : '✅ Pagar'}</button>`
+    ? `<button type="button" class="btn-action" data-quick-toggle-paid-id="${tx.id}" title="${isPaid ? 'Voltar para Em Aberto' : 'Marcar esta despesa como Paga'}">${isPaid ? 'Reabrir' : 'Pagar'}</button>`
     : '';
 
   const barColorClass = isPaid
@@ -1144,7 +1574,6 @@ function createTransactionCardHTML(tx, selectionContext = '') {
     ? 'fill-indigo'
     : 'fill-amber';
 
-  // Permite selecionar mais de uma dívida (checkbox) em Parcelamentos no Período e Filtros & Contas
   let checkboxHTML = '';
   let isSelectedForPay = false;
   if (selectionContext === 'period' && !isIncome) {
@@ -1163,18 +1592,30 @@ function createTransactionCardHTML(tx, selectionContext = '') {
     `;
   }
 
+  const accountBadgeLabel = isPerson ? `👤 ${safeAccount}` : safeAccount;
+  const progressHtml = tx.isInstallment
+    ? `<div class="progress-bar"><div class="progress-fill ${barColorClass}" style="width: ${pct}%"></div></div>`
+    : '';
+
   return `
     <div class="tx-card ${tx.isInstallment ? 'clickable-installment' : ''} ${isPaid ? 'paid-card' : ''} ${isSelectedForPay ? 'selected-for-pay' : ''}" ${tx.isInstallment ? `data-card-detail-id="${tx.id}"` : ''}>
       <div class="tx-card-top">
         <div class="tx-card-main">
           ${checkboxHTML}
-          <span class="tx-card-title">${tx.description}</span>
-          ${modalityBadge}
-          ${paidStatusBadge}
-          <span class="badge-category">${tx.category}</span>
-          <span class="badge-bank" style="background: ${bankColor}">${tx.account}</span>
-          <span class="tx-card-meta">• ${formatPeriodLabel(tx.periodKey)}</span>
-          ${groupExtraMeta}
+          <span class="tx-account-avatar ${isPerson ? 'is-person' : ''}" style="background: ${bankColor}" title="${accountBadgeLabel}">${initials}</span>
+          <div class="tx-main-text">
+            <div class="tx-title-line">
+              <span class="tx-card-title">${safeDesc}</span>
+              ${paidStatusBadge}
+              ${modalityBadge}
+            </div>
+            <div class="tx-meta-line">
+              <span class="badge-bank ${isPerson ? 'badge-person' : ''}" style="background: ${bankColor}">${accountBadgeLabel}</span>
+              <span class="badge-category">${safeCategory}</span>
+              <span class="tx-card-meta">· ${formatPeriodLabel(tx.periodKey)}</span>
+              ${groupExtraMeta}
+            </div>
+          </div>
         </div>
         <div class="tx-card-right">
           <span class="tx-card-amount ${isIncome ? 'positive-text' : 'negative-text'}">
@@ -1183,14 +1624,12 @@ function createTransactionCardHTML(tx, selectionContext = '') {
           <div class="tx-card-actions">
             ${quickPayButton}
             ${detailButton}
-            <button type="button" class="btn-action" data-edit-id="${tx.id}" title="Editar conta / transação">✏️ Editar</button>
-            <button type="button" class="btn-action delete" data-delete-id="${tx.id}" title="Excluir">🗑️</button>
+            <button type="button" class="btn-action" data-edit-id="${tx.id}" title="Editar conta / transação">Editar</button>
+            <button type="button" class="btn-action delete" data-delete-id="${tx.id}" title="Excluir">Excluir</button>
           </div>
         </div>
       </div>
-      <div class="progress-bar">
-        <div class="progress-fill ${barColorClass}" style="width: ${pct}%"></div>
-      </div>
+      ${progressHtml}
     </div>
   `;
 }
@@ -1470,7 +1909,12 @@ function renderPayoffDebtsView() {
 
   container.innerHTML = filteredGroups
     .map((group) => {
-      const bankColor = BANK_COLORS[group.account] || '#6366f1';
+      const isPerson = isPersonAccount(group.account);
+      const bankColor = getAccountColor(group.account);
+      const safeName = escapeAgentHtml(group.name);
+      const safeAccount = escapeAgentHtml(group.account);
+      const safeCategory = escapeAgentHtml(group.category);
+      const accountBadgeLabel = isPerson ? `👤 ${safeAccount}` : safeAccount;
       const paidPct = group.totalCount > 0 ? Math.round((group.paidCount / group.totalCount) * 100) : 0;
 
       // Verifica quantas parcelas desta dívida estão selecionadas
@@ -1489,7 +1933,7 @@ function renderPayoffDebtsView() {
               <input type="checkbox" class="debt-pill-chk" data-payoff-tx-id="${item.id}" ${isChecked ? 'checked' : ''} />
               <span><strong>${item.installmentNumber}/${item.totalInstallments}</strong> (${formatPeriodLabel(item.periodKey)})</span>
               <span>${formatBRL(item.amount)}</span>
-              <span>${isPaid ? '✅' : '⏳'}</span>
+              <span>${isPaid ? 'Paga' : 'Aberta'}</span>
             </label>
           `;
         })
@@ -1502,10 +1946,10 @@ function renderPayoffDebtsView() {
               <label class="tx-select-chk-wrap" title="Marcar todas as parcelas pendentes desta dívida">
                 <input type="checkbox" class="debt-group-chk" data-payoff-group-key="${group.groupKey}" ${allPendingSelected ? 'checked' : ''} />
               </label>
-              <span class="debt-group-name" data-detail-id="${group.representativeId}">${group.name}</span>
-              <span class="badge-bank" style="background: ${bankColor}">${group.account}</span>
-              <span class="badge-category">${group.category}</span>
-              <span class="tx-card-meta">• ${formatPeriodLabel(group.firstPeriodKey)} até ${formatPeriodLabel(group.lastPeriodKey)}</span>
+              <span class="debt-group-name" data-detail-id="${group.representativeId}">${safeName}</span>
+              <span class="badge-bank ${isPerson ? 'badge-person' : ''}" style="background: ${bankColor}">${accountBadgeLabel}</span>
+              <span class="badge-category">${safeCategory}</span>
+              <span class="tx-card-meta">· ${formatPeriodLabel(group.firstPeriodKey)} até ${formatPeriodLabel(group.lastPeriodKey)}</span>
             </div>
 
             <div class="tx-card-actions">
@@ -1516,7 +1960,7 @@ function renderPayoffDebtsView() {
                 Marcar Quitação (${formatBRL(group.remainingAmount)})
               </button>
               <button type="button" class="btn-action" data-detail-id="${group.representativeId}">
-                📋 Detalhes
+                Detalhes
               </button>
             </div>
           </div>
@@ -1894,10 +2338,14 @@ function openNewModal() {
   userViewingMonthBeforeEdit = selectedMonth;
   userViewingYearBeforeEdit = selectedYear;
 
+  populateBankSelectors();
   document.getElementById('editingTxId').value = '';
-  document.getElementById('modalTitle').textContent = 'Adicionar Nova Transação';
+  document.getElementById('modalTitle').textContent = 'Nova Transação';
   document.getElementById('btnSubmitTx').textContent = 'Salvar Transação';
   document.getElementById('transactionForm').reset();
+
+  const txAccountEl = document.getElementById('txAccount');
+  if (txAccountEl) txAccountEl.value = 'Nubank';
 
   document.getElementById('paymentModeGroup').classList.remove('hidden');
   document.getElementById('editScopeBox').classList.add('hidden');
@@ -2012,8 +2460,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  document.documentElement.setAttribute('data-theme', uiPrefs.theme === 'light' ? 'light' : 'dark');
+  applyDesignModel(uiPrefs.designModel, false);
   initAllMultiSelects();
+
+  // Seletor ao vivo dos 3 modelos completos (Nordic, Obsidian, Earthy)
+  document.querySelectorAll('.model-pill[data-design-model]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextModel = btn.getAttribute('data-design-model');
+      applyDesignModel(nextModel, true);
+      saveUiPrefs();
+    });
+  });
 
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.multiselect-dropdown')) {
@@ -2021,6 +2478,10 @@ document.addEventListener('DOMContentLoaded', () => {
         d.classList.remove('open');
         d.querySelector('.multiselect-menu')?.classList.add('hidden');
       });
+    }
+    const accountMenu = document.getElementById('accountMenu');
+    if (accountMenu && accountMenu.open && !e.target.closest('#accountMenu')) {
+      accountMenu.open = false;
     }
   });
   renderUserName();
@@ -2048,20 +2509,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Seletores de cor do gráfico
   document.getElementById('colorPickerIncome').addEventListener('input', (e) => {
+    hasCustomChartColors = true;
     chartColors.income = e.target.value;
     saveChartColors();
     applyChartColors();
   });
 
   document.getElementById('colorPickerExpense').addEventListener('input', (e) => {
+    hasCustomChartColors = true;
     chartColors.expense = e.target.value;
     saveChartColors();
     applyChartColors();
   });
 
   document.getElementById('btnResetChartColors').addEventListener('click', () => {
-    chartColors = { ...DEFAULT_CHART_COLORS };
-    saveChartColors();
+    hasCustomChartColors = false;
+    localStorage.removeItem(CHART_COLORS_KEY);
+    chartColors = getModelDefaultChartColors(uiPrefs.designModel, uiPrefs.theme);
     applyChartColors();
   });
 
@@ -2268,11 +2732,38 @@ document.addEventListener('DOMContentLoaded', () => {
     executeBatchPayForIds(selectedFilterTabTxIds, mode);
   });
 
-  // Eventos do Agente de Lançamento Rápido e Guia na Esquerda
+  // Eventos do Bot de Lançamento Rápido (incluindo seletor Banco / Pessoa manual e gaveta de exemplos)
   const agentForm = document.getElementById('agentCommandForm');
   const agentInput = document.getElementById('agentCommandInput');
+  const agentAccountSelect = document.getElementById('agentAccountSelect');
+  const agentManualAccountInput = document.getElementById('agentManualAccountInput');
+  const btnToggleAgentExamples = document.getElementById('btnToggleAgentExamples');
+  const agentExamplesDrawer = document.getElementById('agentExamplesDrawer');
 
   agentInput.addEventListener('input', updateAgentLivePreview);
+
+  if (agentAccountSelect) {
+    agentAccountSelect.addEventListener('change', (e) => {
+      if (e.target.value === '__person__') {
+        agentManualAccountInput?.classList.remove('hidden');
+        agentManualAccountInput?.focus();
+      } else {
+        agentManualAccountInput?.classList.add('hidden');
+      }
+      updateAgentLivePreview();
+    });
+  }
+
+  if (agentManualAccountInput) {
+    agentManualAccountInput.addEventListener('input', updateAgentLivePreview);
+  }
+
+  if (btnToggleAgentExamples && agentExamplesDrawer) {
+    btnToggleAgentExamples.addEventListener('click', () => {
+      const isHidden = agentExamplesDrawer.classList.toggle('hidden');
+      btnToggleAgentExamples.classList.toggle('active', !isHidden);
+    });
+  }
 
   agentForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -2286,11 +2777,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Clicar num item do Guia de Comandos na barra lateral preenche o Agente
+  // Clicar num exemplo preenche o Bot e fecha a gaveta
   document.querySelectorAll('.guide-item').forEach((item) => {
     item.addEventListener('click', () => {
       const template = item.getAttribute('data-template');
       agentInput.value = template;
+      if (agentExamplesDrawer) {
+        agentExamplesDrawer.classList.add('hidden');
+        btnToggleAgentExamples?.classList.remove('active');
+      }
       updateAgentLivePreview();
       agentInput.focus();
     });
@@ -2302,7 +2797,7 @@ document.addEventListener('DOMContentLoaded', () => {
       lastAgentBatchIds = [];
       saveTransactions();
       refreshDashboard();
-      showAgentFeedback('🤖 Último lançamento do agente foi desfeito com sucesso.', false);
+      showAgentFeedback('Último lançamento desfeito com sucesso.', false);
     }
   });
 
@@ -2464,10 +2959,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // Exportar e Importar Backup (transferir dados de um PC para outro)
   document.getElementById('btnExportData').addEventListener('click', () => {
     const backupPayload = {
-      version: 2,
+      version: 3,
       exportedAt: new Date().toISOString(),
       userName,
       customBanks,
+      customPeople,
       chartColors,
       uiPrefs,
       transactions
@@ -2526,7 +3022,14 @@ document.addEventListener('DOMContentLoaded', () => {
           saveCustomBanks();
         }
 
+        if (Array.isArray(parsed.customPeople)) {
+          parsed.customPeople.forEach((p) => {
+            registerPersonAccount(p);
+          });
+        }
+
         if (parsed.chartColors && typeof parsed.chartColors === 'object') {
+          hasCustomChartColors = true;
           chartColors = { ...DEFAULT_CHART_COLORS, ...parsed.chartColors };
           saveChartColors();
           applyChartColors();
@@ -2536,7 +3039,7 @@ document.addEventListener('DOMContentLoaded', () => {
           uiPrefs = { ...DEFAULT_UI_PREFS, ...parsed.uiPrefs };
           selectedMonth = uiPrefs.selectedMonth || selectedMonth;
           selectedYear = Number(uiPrefs.selectedYear) || selectedYear;
-          document.documentElement.setAttribute('data-theme', uiPrefs.theme === 'light' ? 'light' : 'dark');
+          applyDesignModel(uiPrefs.designModel, false);
           saveUiPrefs();
         }
 
@@ -2592,9 +3095,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('txAccount').addEventListener('change', (e) => {
     const customGroup = document.getElementById('customAccountGroup');
-    if (e.target.value === '__custom__') {
+    const customLabel = document.getElementById('customAccountLabel');
+    const customInput = document.getElementById('txCustomAccount');
+    if (e.target.value === '__person__') {
+      if (customLabel) customLabel.textContent = 'Nome da pessoa que você precisa pagar';
+      if (customInput) {
+        customInput.placeholder = 'Ex.: João, Maria, Mãe, Pedro, Mecânico...';
+        customInput.value = '';
+      }
       customGroup.classList.remove('hidden');
-      document.getElementById('txCustomAccount').focus();
+      customInput?.focus();
+    } else if (e.target.value === '__custom__') {
+      if (customLabel) customLabel.textContent = 'Nome do banco ou conta personalizada';
+      if (customInput) {
+        customInput.placeholder = 'Ex.: Cartão Porto Seguro, Conta Conjunta, Wise...';
+        customInput.value = '';
+      }
+      customGroup.classList.remove('hidden');
+      customInput?.focus();
     } else {
       customGroup.classList.add('hidden');
     }
@@ -2666,7 +3184,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const category = type === 'income' ? 'Receita' : document.getElementById('txCategory').value;
 
     let account = document.getElementById('txAccount').value;
-    if (account === '__custom__') {
+    if (account === '__person__') {
+      const personName = document.getElementById('txCustomAccount').value.trim();
+      if (!personName) {
+        document.getElementById('txCustomAccount').focus();
+        alert('Digite o nome da pessoa que você precisa pagar.');
+        return;
+      }
+      account = registerPersonAccount(personName) || personName;
+    } else if (account === '__custom__') {
       const customName = document.getElementById('txCustomAccount').value.trim();
       account = customName || 'Outra Conta';
       if (!customBanks.includes(account)) {
@@ -2911,8 +3437,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btnThemeToggle').addEventListener('click', () => {
     const html = document.documentElement;
     const nextTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    html.setAttribute('data-theme', nextTheme);
     uiPrefs.theme = nextTheme;
+    applyDesignModel(uiPrefs.designModel, false);
     saveUiPrefs();
   });
 });

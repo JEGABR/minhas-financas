@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR" data-theme="light" data-layout="nordic">
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#111827" />
+  <meta name="theme-color" content="#F6F6F4" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Minhas Finanças" />
@@ -14,127 +14,120 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <title>Minhas Finanças — Painel Pessoal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3.1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=4.0" />
 </head>
 <body>
   <div class="app-layout">
-    <!-- Sidebar -->
+    <!-- Navegação Principal (adapta-se automaticamente: Topbar no Nordic, Rail Lateral no Obsidian, Dock Flutuante no Earthy) -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-logo">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
           </svg>
         </div>
-        <div>
+        <div class="brand-text">
           <span class="brand-name">Minhas Finanças</span>
+          <span class="brand-tagline">Controle Pessoal</span>
         </div>
       </div>
 
-      <nav class="nav-menu">
+      <nav class="nav-menu" aria-label="Navegação principal">
         <a href="#visao-geral" class="nav-item active" data-view="visao-geral">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
           <span>Visão Geral</span>
         </a>
         <a href="#aba-quitar" class="nav-item" data-view="quitar-dividas">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           <span>Quitar Dívidas</span>
         </a>
         <a href="#aba-filtros" class="nav-item" data-view="filtros">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
           <span>Filtros & Contas</span>
         </a>
       </nav>
 
-      <!-- Guia de Comandos do Agente (retrátil para manter a barra lateral limpa) -->
-      <details class="sidebar-guide-card">
-        <summary class="sidebar-card-header guide-summary">
-          <span>🤖 Guia de Comandos</span>
-          <span class="guide-chevron">▾</span>
-        </summary>
-        <p class="guide-intro">Clique em um modelo abaixo para preencher o Agente:</p>
-
-        <div class="guide-list">
-          <button type="button" class="guide-item" data-template="Geladeira 3600 parcelado em 12 vezes no Nubank">
-            <strong>1. Parcelar Valor Total</strong>
-            <span><code>[Item] [Total] em [N] vezes no [Banco]</code></span>
-            <small>Ex: Geladeira 3600 em 12 vezes no Nubank</small>
-          </button>
-
-          <button type="button" class="guide-item" data-template="Celular em 10x de 250 no Itaú">
-            <strong>2. Parcelar pelo Valor da Parcela</strong>
-            <span><code>[Item] em [N]x de [Parcela] no [Banco]</code></span>
-            <small>Ex: Celular em 10x de 250 no Itaú</small>
-          </button>
-
-          <button type="button" class="guide-item" data-template="Supermercado 450 à vista no Santander">
-            <strong>3. Gasto À Vista</strong>
-            <span><code>[Item] [Valor] à vista no [Banco]</code></span>
-            <small>Ex: Supermercado 450 à vista no Santander</small>
-          </button>
-
-          <button type="button" class="guide-item" data-template="Recebi Salário 5000 no Bradesco">
-            <strong>4. Lançar Receita / Entrada</strong>
-            <span><code>Recebi [Descrição] [Valor] no [Banco]</code></span>
-            <small>Ex: Recebi Salário 5000 no Bradesco</small>
-          </button>
-
-          <button type="button" class="guide-item" data-template="Notebook 4800 em 12x no Inter em novembro">
-            <strong>5. Escolher Mês Inicial</strong>
-            <span><code>... em [nome do mês]</code></span>
-            <small>Ex: Notebook 4800 em 12x no Inter em novembro</small>
-          </button>
-        </div>
-      </details>
-
-      <div class="sidebar-card">
-        <div class="sidebar-card-header">
-          <span>Backup & Dados (Entre PCs)</span>
-        </div>
-        <div class="backup-actions">
-          <button type="button" id="btnExportData" class="btn-subtle btn-backup">📥 Exportar Backup</button>
-          <button type="button" id="btnImportData" class="btn-subtle btn-backup">📤 Importar Backup</button>
-          <input type="file" id="importFileInput" accept=".json" class="hidden" />
-        </div>
-        <button type="button" id="btnResetAll" class="btn-subtle btn-danger-outline">Zerar todos os dados</button>
-      </div>
-
-      <!-- Perfil com opção de alterar o nome -->
-      <div class="user-profile">
-        <div class="avatar" id="userAvatar">G</div>
-        <div class="user-info">
-          <div class="user-name-row">
-            <strong id="userNameDisplay">Gabriel</strong>
-            <button id="btnEditUserName" class="btn-edit-inline" title="Mudar seu nome">✏️</button>
+      <!-- Seletor dos 3 Modelos Completos + Menu de Conta/Backup -->
+      <div class="sidebar-utilities">
+        <div class="model-switcher" role="group" aria-label="Escolher modelo visual">
+          <span class="model-switcher-label">Estilo</span>
+          <div class="model-pills">
+            <button type="button" class="model-pill active" data-design-model="nordic" title="Modelo 1: Nordic Paper — Topbar editorial limpa inspirada em Monarch Money & Apple Card">
+              <span class="model-dot dot-nordic"></span>
+              <span>Nordic</span>
+            </button>
+            <button type="button" class="model-pill" data-design-model="obsidian" title="Modelo 2: Obsidian Mercury — Rail lateral escuro minimalista inspirado em Mercury & Linear">
+              <span class="model-dot dot-obsidian"></span>
+              <span>Obsidian</span>
+            </button>
+            <button type="button" class="model-pill" data-design-model="earthy" title="Modelo 3: Earthy Studio — Bento orgânico em aveia e eucalipto inspirado em Copilot & Calm Finance">
+              <span class="model-dot dot-earthy"></span>
+              <span>Earthy</span>
+            </button>
           </div>
-          <span>Controle Pessoal</span>
         </div>
-      </div>
 
-      <div id="userNameEditBox" class="name-edit-box hidden">
-        <input type="text" id="userNameInput" class="input-control input-sm" placeholder="Digite seu nome..." maxlength="28" />
-        <div class="name-edit-actions">
-          <button type="button" id="btnCancelUserName" class="btn-subtle btn-xs">Cancelar</button>
-          <button type="button" id="btnSaveUserName" class="btn-primary btn-xs">Salvar</button>
-        </div>
+        <details class="account-menu" id="accountMenu">
+          <summary class="account-trigger">
+            <div class="avatar" id="userAvatar">G</div>
+            <div class="user-info">
+              <strong id="userNameDisplay">Gabriel</strong>
+              <span>Conta & Backup</span>
+            </div>
+            <svg class="account-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+
+          <div class="account-popover">
+            <div class="popover-section">
+              <div class="popover-row-head">
+                <span class="popover-label">Perfil</span>
+                <button id="btnEditUserName" type="button" class="btn-link-inline" title="Mudar seu nome">Alterar nome</button>
+              </div>
+              <div id="userNameEditBox" class="name-edit-box hidden">
+                <input type="text" id="userNameInput" class="input-control input-sm" placeholder="Digite seu nome..." maxlength="28" />
+                <div class="name-edit-actions">
+                  <button type="button" id="btnCancelUserName" class="btn-subtle btn-xs">Cancelar</button>
+                  <button type="button" id="btnSaveUserName" class="btn-primary btn-xs">Salvar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="popover-divider"></div>
+
+            <div class="popover-section">
+              <span class="popover-label">Backup entre PCs</span>
+              <div class="backup-actions">
+                <button type="button" id="btnExportData" class="btn-subtle btn-backup">Exportar JSON</button>
+                <button type="button" id="btnImportData" class="btn-subtle btn-backup">Importar JSON</button>
+                <input type="file" id="importFileInput" accept=".json" class="hidden" />
+              </div>
+              <button type="button" id="btnResetAll" class="btn-subtle btn-danger-outline">Zerar todos os dados</button>
+            </div>
+          </div>
+        </details>
       </div>
     </aside>
 
-    <!-- Main Content -->
+    <!-- Área Principal -->
     <main class="main-content">
-      <!-- Top Header -->
+      <!-- Cabeçalho Limpo -->
       <header class="top-header">
-        <div>
-          <h1 class="page-title" id="welcomeTitle">Olá, Gabriel 👋</h1>
+        <div class="header-greeting">
+          <h1 class="page-title" id="welcomeTitle">Olá, Gabriel</h1>
           <p class="page-subtitle" id="currentPeriodSubtitle">Acompanhamento mensal de receitas, despesas e parcelamentos.</p>
         </div>
 
         <div class="header-actions">
           <div class="period-picker" id="topPeriodPicker">
-            <button id="btnPrevMonth" class="btn-icon-nav" title="Mês anterior">◀</button>
+            <button id="btnPrevMonth" class="btn-icon-nav" type="button" title="Mês anterior" aria-label="Mês anterior">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
             <select id="monthSelector" class="select-control" aria-label="Selecionar mês">
               <option value="all">Todos os meses</option>
               <option value="01">Janeiro</option>
@@ -151,106 +144,147 @@
               <option value="12">Dezembro</option>
             </select>
             <select id="yearSelector" class="select-control" aria-label="Selecionar ano"></select>
-            <button id="btnNextMonth" class="btn-icon-nav" title="Próximo mês">▶</button>
+            <button id="btnNextMonth" class="btn-icon-nav" type="button" title="Próximo mês" aria-label="Próximo mês">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
           </div>
 
-          <button id="btnThemeToggle" class="btn-icon" title="Alternar tema claro/escuro">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="5"/>
-              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          <button id="btnThemeToggle" class="btn-icon" type="button" title="Alternar modo claro / escuro" aria-label="Alternar modo claro / escuro">
+            <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
             </svg>
           </button>
 
-          <button id="btnOpenModal" class="btn-primary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <button id="btnOpenModal" class="btn-primary" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span>Nova Transação</span>
           </button>
         </div>
       </header>
 
-      <!-- Barra do Agente de Lançamento Rápido -->
-      <section class="agent-bar-card">
+      <!-- Bot Inteligente de Lançamento Rápido (Spotlight Limpo + Seletor de Banco / Pessoa) -->
+      <section class="agent-bar-card" aria-label="Assistente de lançamento rápido">
         <form id="agentCommandForm" class="agent-bar-form">
-          <div class="agent-badge-icon" title="Agente de Lançamento Rápido">🤖</div>
-          <input
-            type="text"
-            id="agentCommandInput"
-            class="agent-input"
-            placeholder='Digite como quiser (veja o Guia na esquerda)... Ex: "TV 2400 em 10x no Nubank"'
-            autocomplete="off"
-          />
-          <button type="submit" class="btn-primary btn-agent-submit">Lançar com Agente</button>
+          <div class="agent-input-wrap">
+            <span class="agent-badge-icon" aria-hidden="true" title="Assistente Inteligente">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
+              </svg>
+            </span>
+            <input
+              type="text"
+              id="agentCommandInput"
+              class="agent-input"
+              placeholder='Lançar rápido: "Empréstimo 400 em 2x para João", "Mercado 180 no Nubank", "Salário 5000"...'
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="agent-account-picker">
+            <select id="agentAccountSelect" class="select-control agent-account-select" aria-label="Escolher banco ou pessoa para o lançamento rápido" title="Escolha um banco ou informe manualmente o nome de uma pessoa">
+              <option value="__auto__">Conta: Automática</option>
+              <option value="__person__">👤 Pessoa (digitar nome)...</option>
+            </select>
+            <input
+              type="text"
+              id="agentManualAccountInput"
+              class="input-control agent-manual-account hidden"
+              placeholder="Nome de quem pagar (ex: João)..."
+              maxlength="40"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="agent-bar-buttons">
+            <button type="button" id="btnToggleAgentExamples" class="btn-ghost" title="Ver exemplos de comandos do assistente">
+              <span>Exemplos</span>
+            </button>
+            <button type="submit" class="btn-primary btn-agent-submit">Lançar</button>
+          </div>
         </form>
 
-        <!-- Preview em tempo real do que o agente entendeu enquanto você digita -->
+        <!-- Exemplos rápidos retráteis (fora da sidebar para manter a tela limpa) -->
+        <div id="agentExamplesDrawer" class="agent-examples-drawer hidden">
+          <span class="examples-drawer-title">Clique para testar:</span>
+          <div class="examples-chips">
+            <button type="button" class="guide-item example-chip" data-template="Empréstimo 400 em 2x para João">👤 Pagar pessoa: Empréstimo 400 em 2x para João</button>
+            <button type="button" class="guide-item example-chip" data-template="Pix 150 pra Maria">👤 Pix 150 pra Maria</button>
+            <button type="button" class="guide-item example-chip" data-template="Geladeira 3600 em 12x no Nubank">Parcelar total: Geladeira 3600 em 12x no Nubank</button>
+            <button type="button" class="guide-item example-chip" data-template="Celular em 10x de 250 no Itaú">Por parcela: Celular em 10x de 250 no Itaú</button>
+            <button type="button" class="guide-item example-chip" data-template="Supermercado 450 à vista no Santander">À vista: Supermercado 450 no Santander</button>
+            <button type="button" class="guide-item example-chip" data-template="Recebi Salário 5000 no Bradesco">Receita: Recebi Salário 5000 no Bradesco</button>
+            <button type="button" class="guide-item example-chip" data-template="Notebook 4800 em 12x no Inter mês que vem">Mês futuro: Notebook 4800 em 12x mês que vem</button>
+          </div>
+        </div>
+
+        <!-- Prévia estruturada em tempo real -->
         <div id="agentLivePreview" class="agent-live-preview hidden"></div>
 
+        <!-- Feedback pós-lançamento com Desfazer -->
         <div id="agentFeedback" class="agent-feedback hidden">
           <span id="agentFeedbackText"></span>
-          <button type="button" id="btnUndoAgent" class="btn-undo hidden">Desfazer lançamento</button>
+          <button type="button" id="btnUndoAgent" class="btn-undo hidden">Desfazer</button>
         </div>
       </section>
 
       <!-- ==========================================
-           ABA 1: VISÃO GERAL (3 Cartões: Receitas, Despesas, Balanço)
+           ABA 1: VISÃO GERAL
            ========================================== -->
       <div id="viewVisaoGeral" class="view-container">
         <section class="kpi-grid kpi-grid-3" id="visao-geral">
-          <article class="kpi-card">
+          <article class="kpi-card kpi-income">
             <div class="kpi-top">
               <span class="kpi-label" id="kpiIncomeLabel">Receitas no Período</span>
-              <span class="kpi-icon kpi-icon-positive">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              <span class="kpi-icon kpi-icon-positive" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
               </span>
             </div>
             <div class="kpi-value positive-text" id="kpiIncome">R$ 0,00</div>
-            <div class="kpi-trend" id="kpiIncomeCount">
-              <span>0 entradas registradas</span>
-            </div>
+            <div class="kpi-trend" id="kpiIncomeCount">0 entradas registradas</div>
           </article>
 
-          <article class="kpi-card">
+          <article class="kpi-card kpi-expense">
             <div class="kpi-top">
               <span class="kpi-label" id="kpiExpensesLabel">Despesas no Período (Devo)</span>
-              <span class="kpi-icon kpi-icon-negative">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+              <span class="kpi-icon kpi-icon-negative" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
               </span>
             </div>
             <div class="kpi-value negative-text" id="kpiExpenses">R$ 0,00</div>
-            <div class="kpi-trend" id="kpiExpenseSubtext">
-              <span>0 em aberto</span>
-            </div>
+            <div class="kpi-trend" id="kpiExpenseSubtext">0 em aberto</div>
           </article>
 
-          <article class="kpi-card">
+          <article class="kpi-card kpi-summary">
             <div class="kpi-top">
               <span class="kpi-label" id="kpiBalanceLabel">Total do Mês (Despesas)</span>
-              <span class="kpi-icon kpi-icon-accent">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <span class="kpi-icon kpi-icon-accent" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
               </span>
             </div>
             <div class="kpi-value" id="kpiSavingsAmount">R$ 0,00</div>
-            <div class="kpi-trend" id="kpiSavingsRate">
-              <span>0 contas no total (pagas e a pagar)</span>
-            </div>
+            <div class="kpi-trend" id="kpiSavingsRate">0 contas no total (pagas e a pagar)</div>
           </article>
         </section>
 
-        <!-- Charts Row com seletores de cor do gráfico -->
+        <!-- Gráficos Bento -->
         <section class="charts-grid" id="chartsSection">
           <div class="panel chart-panel">
             <div class="panel-header chart-header-wrap">
               <div>
-                <h2 id="cashflowChartTitle">Fluxo de Caixa Anual (Janeiro a Dezembro)</h2>
-                <p class="panel-subtitle">Clique nas cores ao lado para personalizar as barras do gráfico</p>
+                <h2 id="cashflowChartTitle">Fluxo de Caixa Anual</h2>
+                <p class="panel-subtitle">Clique em um mês para navegar rapidamente</p>
               </div>
               <div class="chart-color-controls">
-                <label class="color-picker-label" title="Escolher cor das Receitas">
-                  <input type="color" id="colorPickerIncome" value="#10b981" />
+                <label class="color-picker-label" title="Cor das Receitas">
+                  <input type="color" id="colorPickerIncome" value="#15803d" />
                   <span>Receitas</span>
                 </label>
-                <label class="color-picker-label" title="Escolher cor das Despesas">
-                  <input type="color" id="colorPickerExpense" value="#f43f5e" />
+                <label class="color-picker-label" title="Cor das Despesas">
+                  <input type="color" id="colorPickerExpense" value="#be123c" />
                   <span>Despesas</span>
                 </label>
                 <button type="button" id="btnResetChartColors" class="btn-icon-sm" title="Restaurar cores padrão">Padrão</button>
@@ -263,29 +297,29 @@
             <div class="panel-header">
               <div>
                 <h2>Gastos por Categoria</h2>
-                <p class="panel-subtitle">Distribuição das despesas (conforme filtro ativo)</p>
+                <p class="panel-subtitle">Distribuição das despesas em aberto</p>
               </div>
             </div>
             <div id="categoryBreakdown" class="category-list"></div>
           </div>
         </section>
 
-        <!-- Transações / Contas Section -->
+        <!-- Transações e Contas do Período -->
         <section class="panel transactions-panel" id="transacoes">
           <div class="panel-header transactions-header">
             <div>
-              <h2>Transações e Contas do Período</h2>
-              <p class="panel-subtitle">Ao filtrar abaixo, os cartões de Receita, Despesa e Balanço mostram os valores do filtro aplicado</p>
+              <h2>Transações e Contas</h2>
+              <p class="panel-subtitle">Os filtros abaixo atualizam os totais exibidos nos cartões acima</p>
             </div>
             <div class="transactions-filters">
-              <input type="search" id="searchInput" class="input-control" placeholder="Buscar descrição ou banco..." />
+              <input type="search" id="searchInput" class="input-control" placeholder="Buscar descrição, banco ou pessoa..." />
               <select id="typeFilter" class="select-control">
                 <option value="all">Receitas e Despesas</option>
-                <option value="income">Somente Receitas (+)</option>
-                <option value="expense">Somente Despesas (-)</option>
+                <option value="income">Somente Receitas</option>
+                <option value="expense">Somente Despesas</option>
               </select>
               <select id="bankFilter" class="select-control">
-                <option value="all">Todos os bancos</option>
+                <option value="all">Bancos e Pessoas</option>
               </select>
               <select id="categoryFilter" class="select-control">
                 <option value="all">Todas as categorias</option>
@@ -308,75 +342,65 @@
       </div>
 
       <!-- ==========================================
-           ABA 2: CENTRAL DE QUITAÇÃO DE DÍVIDAS (CONTAS PARCELADAS)
+           ABA 2: QUITAR DÍVIDAS (CONTAS PARCELADAS)
            ========================================== -->
       <div id="viewQuitarDividas" class="view-container hidden">
-        <!-- Cartões de Resumo Geral das Dívidas Parceladas -->
         <section class="kpi-grid">
           <article class="kpi-card">
             <div class="kpi-top">
               <span class="kpi-label" id="payoffKpiActiveLabel">Contas Parceladas Ativas</span>
-              <span class="kpi-icon kpi-icon-neutral">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <span class="kpi-icon kpi-icon-neutral" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
               </span>
             </div>
             <div class="kpi-value" id="payoffKpiActiveCount">0 dívidas</div>
-            <div class="kpi-trend" id="payoffKpiActiveSub">
-              <span>0 parcelas pendentes no total</span>
-            </div>
+            <div class="kpi-trend" id="payoffKpiActiveSub">0 parcelas pendentes no total</div>
           </article>
 
           <article class="kpi-card">
             <div class="kpi-top">
               <span class="kpi-label" id="payoffKpiPaidLabel">Total Já Pago / Adiantado</span>
-              <span class="kpi-icon kpi-icon-positive">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span class="kpi-icon kpi-icon-positive" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
               </span>
             </div>
             <div class="kpi-value positive-text" id="payoffKpiTotalPaid">R$ 0,00</div>
-            <div class="kpi-trend" id="payoffKpiPaidSub">
-              <span>0 parcelas já quitadas</span>
-            </div>
+            <div class="kpi-trend" id="payoffKpiPaidSub">0 parcelas já quitadas</div>
           </article>
 
           <article class="kpi-card">
             <div class="kpi-top">
               <span class="kpi-label" id="payoffKpiRemainingLabel">Falta Quitar (Todas as Dívidas)</span>
-              <span class="kpi-icon kpi-icon-negative">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span class="kpi-icon kpi-icon-negative" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
               </span>
             </div>
             <div class="kpi-value negative-text" id="payoffKpiTotalRemaining">R$ 0,00</div>
-            <div class="kpi-trend" id="payoffKpiRemainingSub">
-              <span>Soma restante de todos os parcelamentos</span>
-            </div>
+            <div class="kpi-trend" id="payoffKpiRemainingSub">Soma restante de todos os parcelamentos</div>
           </article>
 
           <article class="kpi-card kpi-card-highlight">
             <div class="kpi-top">
               <span class="kpi-label" id="payoffKpiSelectedLabel">Total Selecionado para Quitar</span>
-              <span class="kpi-icon kpi-icon-accent">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              <span class="kpi-icon kpi-icon-accent" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
               </span>
             </div>
             <div class="kpi-value positive-text" id="payoffKpiSelectedTotal">R$ 0,00</div>
-            <div class="kpi-trend" id="payoffKpiSelectedSub">
-              <span>0 dívidas / 0 parcelas marcadas</span>
-            </div>
+            <div class="kpi-trend" id="payoffKpiSelectedSub">0 dívidas / 0 parcelas marcadas</div>
           </article>
         </section>
 
-        <!-- Painel de Quitação de Múltiplas Dívidas -->
         <section class="panel">
           <div class="panel-header chart-header-wrap">
             <div>
-              <h2>Quitar Dívidas — Contas Parceladas</h2>
-              <p class="panel-subtitle">Selecione uma ou mais dívidas parceladas abaixo (ou escolha quais parcelas de cada conta) para somar e pagar de uma só vez</p>
+              <h2>Quitar Dívidas Parceladas</h2>
+              <p class="panel-subtitle">Marque uma ou mais dívidas (ou parcelas específicas) para somar e quitar juntas</p>
             </div>
             <div class="transactions-filters">
-              <input type="search" id="payoffSearchInput" class="input-control" placeholder="Buscar dívida ou banco..." />
+              <input type="search" id="payoffSearchInput" class="input-control" placeholder="Buscar dívida, banco ou pessoa..." />
               <select id="payoffBankFilter" class="select-control">
-                <option value="all">Todos os bancos</option>
+                <option value="all">Bancos e Pessoas</option>
               </select>
               <select id="payoffCategoryFilter" class="select-control">
                 <option value="all">Todas as categorias</option>
@@ -391,18 +415,17 @@
                 <option value="Outros">Outros</option>
               </select>
               <select id="payoffStatusFilter" class="select-control">
-                <option value="pending">Somente com parcelas pendentes</option>
-                <option value="all">Todas (incluindo 100% quitadas)</option>
+                <option value="pending">Somente com pendentes</option>
+                <option value="all">Todas (incluindo quitadas)</option>
               </select>
             </div>
           </div>
 
-          <!-- Barra Fixa de Simulação e Pagamento em Lote -->
           <div class="batch-pay-bar batch-pay-bar-large">
             <div class="batch-pay-left">
               <div class="batch-quick-btns">
-                <button type="button" id="btnPayoffSelectAllRemaining" class="btn-icon-sm">Selecionar tudo para Quitar Geral</button>
-                <button type="button" id="btnPayoffSelectNextInstallmentEach" class="btn-icon-sm">Selecionar 1ª parcela pendente de cada dívida</button>
+                <button type="button" id="btnPayoffSelectAllRemaining" class="btn-icon-sm">Selecionar tudo</button>
+                <button type="button" id="btnPayoffSelectNextInstallmentEach" class="btn-icon-sm">1ª pendente de cada</button>
                 <button type="button" id="btnPayoffClearSelection" class="btn-icon-sm">Limpar seleção</button>
               </div>
               <span id="payoffBarSummaryText" class="batch-pay-info">Marque as dívidas ou parcelas abaixo para simular e quitar juntas</span>
@@ -411,39 +434,37 @@
               <strong id="payoffBarTotalValue" class="batch-pay-total">Valor p/ pagar: R$ 0,00</strong>
               <select id="payoffBatchMode" class="select-control input-sm">
                 <option value="mark_paid">Marcar como Paga (mantém nos meses)</option>
-                <option value="move_to_current">Adiantar e puxar para o mês atual</option>
-                <option value="remove_paid">Quitar e remover parcelas da lista</option>
+                <option value="move_to_current">Adiantar para o mês atual</option>
+                <option value="remove_paid">Quitar e remover da lista</option>
               </select>
-              <button type="button" id="btnExecuteMultiPayoff" class="btn-primary">✅ Quitar / Pagar Selecionadas</button>
+              <button type="button" id="btnExecuteMultiPayoff" class="btn-primary">Quitar Selecionadas</button>
             </div>
           </div>
 
-          <!-- Lista de Contas Parceladas Agrupadas -->
           <div class="debt-groups-list" id="payoffDebtsContainer"></div>
         </section>
       </div>
 
       <!-- ==========================================
-           ABA 3: FILTROS & CONTAS (com Saldo Acumulado Geral + Filtro Receita/Despesa)
+           ABA 3: FILTROS & CONTAS
            ========================================== -->
       <div id="viewFiltros" class="view-container hidden">
-        <!-- Painel de Filtros Avançados -->
         <section class="panel filter-panel">
           <div class="panel-header">
             <div>
               <h2>Filtrar Transações e Contas</h2>
-              <p class="panel-subtitle">Selecione tipo (receita ou despesa), mês, ano, banco, categoria ou modalidade para calcular os valores exatos do filtro</p>
+              <p class="panel-subtitle">Combine período, banco ou pessoa, categoria e status para consultar totais exatos</p>
             </div>
             <button type="button" id="btnClearTabFilters" class="btn-subtle">Limpar Filtros</button>
           </div>
 
           <div class="filter-controls-grid filter-controls-grid-7">
             <div class="form-group">
-              <label for="tabFilterType">Tipo (Receita / Despesa)</label>
+              <label for="tabFilterType">Tipo</label>
               <select id="tabFilterType" class="select-control">
-                <option value="all">Todas (Receitas + Despesas)</option>
-                <option value="income">Somente Receitas (+)</option>
-                <option value="expense">Somente Despesas (-)</option>
+                <option value="all">Receitas e Despesas</option>
+                <option value="income">Somente Receitas</option>
+                <option value="expense">Somente Despesas</option>
               </select>
             </div>
 
@@ -472,9 +493,9 @@
             </div>
 
             <div class="form-group">
-              <label for="tabFilterBank">Banco / Conta</label>
+              <label for="tabFilterBank">Banco ou Pessoa</label>
               <select id="tabFilterBank" class="select-control">
-                <option value="all">Todos os bancos</option>
+                <option value="all">Bancos e Pessoas</option>
               </select>
             </div>
 
@@ -498,99 +519,89 @@
             <div class="form-group">
               <label for="tabFilterModality">Modalidade</label>
               <select id="tabFilterModality" class="select-control">
-                <option value="all">Todas (À vista + Parcelado)</option>
+                <option value="all">À vista + Parcelado</option>
                 <option value="installment">Somente Parcelados</option>
                 <option value="single">Somente À vista</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label for="tabFilterStatus">Situação / Status</label>
+              <label for="tabFilterStatus">Situação</label>
               <select id="tabFilterStatus" class="select-control">
-                <option value="all">Todas (Em aberto + Pagas)</option>
-                <option value="open">Somente em Aberto (Pendentes)</option>
-                <option value="paid">Somente Já Pagas / Quitadas</option>
+                <option value="all">Em aberto + Pagas</option>
+                <option value="open">Somente em Aberto</option>
+                <option value="paid">Somente Já Pagas</option>
               </select>
             </div>
 
             <div class="form-group form-group-search-span-2">
-              <label for="tabFilterSearch">Busca por Nome / Conta</label>
-              <input type="search" id="tabFilterSearch" class="input-control" placeholder="Ex.: Geladeira, Luz, Salário..." />
+              <label for="tabFilterSearch">Busca por Nome / Pessoa / Banco</label>
+              <input type="search" id="tabFilterSearch" class="input-control" placeholder="Ex.: João, Geladeira, Luz, Salário..." />
             </div>
           </div>
         </section>
 
-        <!-- Cartões de Resumo: Saldo Acumulado Geral + Receitas, Despesas e Balanço do Filtro -->
         <section class="kpi-grid">
           <article class="kpi-card">
             <div class="kpi-top">
               <span class="kpi-label">Saldo Acumulado Geral</span>
-              <span class="kpi-icon kpi-icon-neutral">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h0M2 9.5h20"/></svg>
+              <span class="kpi-icon kpi-icon-neutral" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h0M2 9.5h20"/></svg>
               </span>
             </div>
             <div class="kpi-value" id="kpiTotalBalance">R$ 0,00</div>
-            <div class="kpi-trend" id="tabKpiFilterSummary">
-              <span>Soma geral (todas as contas)</span>
-            </div>
+            <div class="kpi-trend" id="tabKpiFilterSummary">Soma geral (todas as contas)</div>
           </article>
 
           <article class="kpi-card">
             <div class="kpi-top">
-              <span class="kpi-label">Receitas (Filtro Aplicado)</span>
-              <span class="kpi-icon kpi-icon-positive">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              <span class="kpi-label">Receitas (Filtro)</span>
+              <span class="kpi-icon kpi-icon-positive" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
               </span>
             </div>
             <div class="kpi-value positive-text" id="tabKpiIncome">R$ 0,00</div>
-            <div class="kpi-trend" id="tabKpiIncomeSub">
-              <span>0 entradas no filtro</span>
-            </div>
+            <div class="kpi-trend" id="tabKpiIncomeSub">0 entradas no filtro</div>
           </article>
 
           <article class="kpi-card">
             <div class="kpi-top">
-              <span class="kpi-label">Despesas (Filtro Aplicado)</span>
-              <span class="kpi-icon kpi-icon-negative">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+              <span class="kpi-label">Despesas (Filtro)</span>
+              <span class="kpi-icon kpi-icon-negative" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
               </span>
             </div>
             <div class="kpi-value negative-text" id="tabKpiExpenses">R$ 0,00</div>
-            <div class="kpi-trend" id="tabKpiExpenseSub">
-              <span>0 em aberto no filtro</span>
-            </div>
+            <div class="kpi-trend" id="tabKpiExpenseSub">0 em aberto no filtro</div>
           </article>
 
           <article class="kpi-card">
             <div class="kpi-top">
               <span class="kpi-label">Balanço do Filtro</span>
-              <span class="kpi-icon kpi-icon-accent">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              <span class="kpi-icon kpi-icon-accent" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
               </span>
             </div>
             <div class="kpi-value" id="tabKpiBalance">R$ 0,00</div>
-            <div class="kpi-trend" id="tabKpiSavingsRate">
-              <span>Receitas menos Despesas do filtro</span>
-            </div>
+            <div class="kpi-trend" id="tabKpiSavingsRate">Receitas menos Despesas do filtro</div>
           </article>
         </section>
 
-        <!-- Lista de Transações e Contas do Filtro Aplicado -->
         <section class="panel transactions-panel">
           <div class="panel-header chart-header-wrap">
             <div>
-              <h2>Transações e Contas do Período (Filtro Aplicado)</h2>
-              <p class="panel-subtitle">Você também pode marcar mais de uma dívida filtrada abaixo para pagar/quitar juntas</p>
+              <h2>Resultados do Filtro</h2>
+              <p class="panel-subtitle">Marque múltiplas contas abaixo para quitar em lote</p>
             </div>
           </div>
 
           <div class="batch-pay-bar" id="filterTabBatchPayBar">
             <div class="batch-pay-left">
               <div class="batch-quick-btns">
-                <button type="button" id="btnSelectAllFilterTabInst" class="btn-icon-sm">Selecionar pendentes filtradas</button>
+                <button type="button" id="btnSelectAllFilterTabInst" class="btn-icon-sm">Selecionar pendentes</button>
                 <button type="button" id="btnClearFilterTabInst" class="btn-icon-sm">Limpar seleção</button>
               </div>
-              <span id="filterTabSelectedInfoText" class="batch-pay-info">Marque 1 ou mais dívidas na lista abaixo para pagar juntas</span>
+              <span id="filterTabSelectedInfoText" class="batch-pay-info">Marque 1 ou mais contas na lista abaixo para pagar juntas</span>
             </div>
             <div class="batch-pay-right">
               <strong id="filterTabSelectedTotalAmount" class="batch-pay-total">Total selecionado: R$ 0,00</strong>
@@ -599,7 +610,7 @@
                 <option value="move_to_current">Adiantar para o mês atual</option>
                 <option value="remove_paid">Quitar e remover da lista</option>
               </select>
-              <button type="button" id="btnPayFilterTabSelected" class="btn-primary btn-xs">✅ Pagar Selecionadas</button>
+              <button type="button" id="btnPayFilterTabSelected" class="btn-primary btn-xs">Pagar Selecionadas</button>
             </div>
           </div>
 
@@ -609,19 +620,19 @@
     </main>
   </div>
 
-  <!-- Modal: Nova / Editar Transação e Conta -->
+  <!-- Modal: Nova / Editar Transação -->
   <div class="modal-backdrop hidden" id="transactionModal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="modalTitle">Adicionar Nova Transação</h3>
-        <button id="btnCloseModal" class="btn-icon-sm" type="button">✕</button>
+        <h3 id="modalTitle">Nova Transação</h3>
+        <button id="btnCloseModal" class="btn-icon-sm" type="button" aria-label="Fechar">✕</button>
       </div>
       <form id="transactionForm" class="modal-form">
         <input type="hidden" id="editingTxId" value="" />
 
         <div class="form-group">
           <label for="txDescription">Descrição / Nome da Conta</label>
-          <input type="text" id="txDescription" class="input-control" placeholder="Ex.: Notebook, Luz, Supermercado, Salário..." required />
+          <input type="text" id="txDescription" class="input-control" placeholder="Ex.: Empréstimo, Notebook, Luz, Supermercado, Salário..." required />
         </div>
 
         <div class="form-row">
@@ -638,16 +649,14 @@
           </div>
         </div>
 
-        <!-- À vista / Parcelado Toggle -->
         <div class="form-group" id="paymentModeGroup">
-          <label>Forma de Pagamento / Lançamento</label>
+          <label>Forma de Lançamento</label>
           <div class="payment-mode-toggle">
             <button type="button" id="btnModeAvista" class="mode-btn active">À vista (1x)</button>
             <button type="button" id="btnModeParcelado" class="mode-btn">Parcelado</button>
           </div>
         </div>
 
-        <!-- Opção ao editar uma parcela existente -->
         <div id="editScopeBox" class="installment-box hidden">
           <label for="txEditScope">Este item faz parte de um parcelamento. Como deseja aplicar a edição?</label>
           <select id="txEditScope" class="select-control">
@@ -656,15 +665,14 @@
           </select>
         </div>
 
-        <!-- Campos de Parcelamento (novos ou edição de parcelas) -->
         <div id="installmentFields" class="installment-box hidden">
           <div class="form-row">
             <div class="form-group">
-              <label for="txInstallments">Quantas vezes (Parcelas)</label>
+              <label for="txInstallments">Parcelas (vezes)</label>
               <input type="number" id="txInstallments" class="input-control" min="2" max="120" value="2" />
             </div>
             <div class="form-group">
-              <label for="txValueMode">O valor digitado acima é:</label>
+              <label for="txValueMode">O valor informado é:</label>
               <select id="txValueMode" class="select-control">
                 <option value="total">Valor Total (dividir pelas parcelas)</option>
                 <option value="parcel">Valor de cada parcela</option>
@@ -693,34 +701,18 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="txAccount">Conta / Banco</label>
+            <label for="txAccount">Banco ou Pessoa a Pagar</label>
             <select id="txAccount" class="select-control">
               <option value="Nubank">Nubank</option>
-              <option value="Itaú">Itaú</option>
-              <option value="Bradesco">Bradesco</option>
-              <option value="Banco do Brasil">Banco do Brasil</option>
-              <option value="Caixa Econômica">Caixa Econômica</option>
-              <option value="Santander">Santander</option>
-              <option value="Banco Inter">Banco Inter</option>
-              <option value="C6 Bank">C6 Bank</option>
-              <option value="BTG Pactual">BTG Pactual</option>
-              <option value="PicPay">PicPay</option>
-              <option value="Mercado Pago">Mercado Pago</option>
-              <option value="Sicredi">Sicredi</option>
-              <option value="Sicoob">Sicoob</option>
-              <option value="XP Investimentos">XP Investimentos</option>
-              <option value="Neon">Neon</option>
-              <option value="PagBank">PagBank</option>
-              <option value="Dinheiro / Carteira">Dinheiro / Carteira</option>
+              <option value="__person__">👤 Pessoa para pagar (digitar nome)...</option>
               <option value="__custom__">+ Outro banco ou conta...</option>
             </select>
           </div>
         </div>
 
-        <!-- Campo extra caso queira digitar/editar o nome da Conta/Banco -->
         <div id="customAccountGroup" class="form-group hidden">
-          <label for="txCustomAccount">Digite o nome da Conta / Banco personalizado</label>
-          <input type="text" id="txCustomAccount" class="input-control" placeholder="Ex.: Cartão Porto Seguro, Conta Conjunta, XP Visa..." />
+          <label for="txCustomAccount" id="customAccountLabel">Nome da pessoa ou conta manual</label>
+          <input type="text" id="txCustomAccount" class="input-control" placeholder="Ex.: João, Maria, Mãe, Pedro ou nome do banco..." />
         </div>
 
         <div class="form-row">
@@ -763,35 +755,33 @@
           <h3 id="instModalTitle">Detalhes do Parcelamento</h3>
           <span class="panel-subtitle" id="instModalSubtitle">Visão completa de todas as parcelas</span>
         </div>
-        <button id="btnCloseInstModal" class="btn-icon-sm" type="button">✕</button>
+        <button id="btnCloseInstModal" class="btn-icon-sm" type="button" aria-label="Fechar">✕</button>
       </div>
 
-      <!-- Resumo Geral do Parcelamento (Total, Pago, Falta Quitar) -->
       <div class="inst-summary-grid">
         <div class="inst-stat-box">
-          <span class="inst-stat-label">Valor Total da Compra</span>
+          <span class="inst-stat-label">Valor Total</span>
           <strong class="inst-stat-value" id="instStatTotal">R$ 0,00</strong>
           <small id="instStatTotalSub">0 parcelas</small>
         </div>
         <div class="inst-stat-box">
-          <span class="inst-stat-label">Já Pago / Adiantado</span>
+          <span class="inst-stat-label">Já Pago</span>
           <strong class="inst-stat-value positive-text" id="instStatPaid">R$ 0,00</strong>
           <small id="instStatPaidSub">0 pagas</small>
         </div>
         <div class="inst-stat-box">
-          <span class="inst-stat-label">Valor para Quitar Tudo</span>
+          <span class="inst-stat-label">Falta Quitar</span>
           <strong class="inst-stat-value negative-text" id="instStatRemaining">R$ 0,00</strong>
           <small id="instStatRemainingSub">0 pendentes</small>
         </div>
       </div>
 
-      <!-- Barra de progresso real das parcelas pagas -->
       <div class="inst-overall-progress">
         <div class="category-row-top">
           <span id="instProgressText">Progresso de quitação: 0%</span>
           <div class="inst-quick-select-btns">
-            <button type="button" id="btnSelectAllPending" class="btn-icon-sm">Selecionar todas pendentes (Quitar Tudo)</button>
-            <button type="button" id="btnClearSelection" class="btn-icon-sm">Limpar seleção</button>
+            <button type="button" id="btnSelectAllPending" class="btn-icon-sm">Selecionar pendentes</button>
+            <button type="button" id="btnClearSelection" class="btn-icon-sm">Limpar</button>
           </div>
         </div>
         <div class="progress-bar">
@@ -799,7 +789,6 @@
         </div>
       </div>
 
-      <!-- Simulador / Calculadora das parcelas marcadas para adiantar -->
       <div class="inst-calculator-box">
         <div class="inst-calc-info">
           <span id="instSelectedCountText">Marque abaixo as parcelas que deseja pagar ou adiantar:</span>
@@ -807,15 +796,14 @@
         </div>
         <div class="inst-calc-actions">
           <select id="instAdvanceMode" class="select-control input-sm" title="Como registrar o pagamento/adiantamento">
-            <option value="mark_paid">Marcar como Paga (mantém no mês original)</option>
-            <option value="move_to_current">Adiantar e puxar cobrança para o mês atual</option>
-            <option value="remove_paid">Quitar e remover parcelas adiantadas da lista</option>
+            <option value="mark_paid">Marcar como Paga (mantém no mês)</option>
+            <option value="move_to_current">Adiantar para o mês atual</option>
+            <option value="remove_paid">Quitar e remover da lista</option>
           </select>
-          <button type="button" id="btnPaySelectedInstallments" class="btn-primary btn-xs">✅ Pagar / Adiantar Selecionadas</button>
+          <button type="button" id="btnPaySelectedInstallments" class="btn-primary btn-xs">Pagar Selecionadas</button>
         </div>
       </div>
 
-      <!-- Lista de todas as parcelas (1/N até N/N) -->
       <div class="inst-all-list" id="instAllParcelsList"></div>
 
       <div class="modal-actions">
@@ -824,6 +812,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=2.3"></script>
+  <script src="app.js?v=4.0"></script>
 </body>
 </html>
