@@ -1424,7 +1424,7 @@ select {
   border-color: var(--border-strong);
 }
 
-/* Cartão 3 de destaque editorial (estilo Apple Card / Monarch Verdict) */
+/* Cartão de destaque editorial (Sobra do Mês — estilo Apple Card / Monarch Verdict) */
 .kpi-card.kpi-summary {
   background: var(--summary-card-bg);
   border-color: var(--summary-card-border);
@@ -1438,6 +1438,14 @@ select {
 
 .kpi-card.kpi-summary .kpi-value {
   color: var(--summary-card-text);
+}
+
+.kpi-card.kpi-summary .kpi-value.positive-text {
+  color: #4ade80;
+}
+
+.kpi-card.kpi-summary .kpi-value.negative-text {
+  color: #fb7185;
 }
 
 .kpi-card.kpi-summary .kpi-icon {
@@ -1496,7 +1504,7 @@ select {
 
 .kpi-value {
   font-family: var(--font-display);
-  font-size: 1.9rem;
+  font-size: clamp(1.38rem, 2.1vw, 1.85rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;

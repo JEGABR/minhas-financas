@@ -1374,6 +1374,8 @@ function calculateSummary(list) {
   const totalExpenses = expenseList.reduce((acc, t) => acc + t.amount, 0); // total do mês (mesmo que já pagas)
   const netSavings = income - expenses;
   const savingsRate = income > 0 ? Math.round((netSavings / income) * 100) : 0;
+  const monthLeftover = Math.round((income - totalExpenses) * 100) / 100; // sobra real do mês (receitas - todas as despesas do mês)
+  const leftoverRate = income > 0 ? Math.round((monthLeftover / income) * 100) : 0;
 
   const byCategory = {};
   openExpenseList.forEach((t) => {
@@ -1387,6 +1389,8 @@ function calculateSummary(list) {
     totalExpenses,
     netSavings,
     savingsRate,
+    monthLeftover,
+    leftoverRate,
     incomeCount: incomeList.length,
     expenseCount: openExpenseList.length,
     paidExpenseCount: paidExpenseList.length,
@@ -1403,13 +1407,14 @@ function renderKPIs() {
     paidExpenses,
     totalExpenses,
     totalExpenseCount,
-    netSavings,
-    savingsRate,
     incomeCount,
     expenseCount,
     paidExpenseCount
   } = calculateSummary(filteredList);
   const isFiltered = hasActiveMainFilter();
+
+  // Sobra sempre baseada nos valores completos do mês/período (Receitas do mês - Total de despesas do mês)
+  const monthSummary = calculateSummary(getPeriodTransactions());
 
   document.getElementById('kpiIncomeLabel').textContent = isFiltered ? 'Receitas (Filtro Aplicado)' : 'Receitas no Período';
   document.getElementById('kpiExpensesLabel').textContent = isFiltered ? 'Despesas a Pagar (Devo)' : 'Despesas no Período (Devo)';
@@ -1424,12 +1429,37 @@ function renderKPIs() {
       ? `${expenseCount} em aberto (${formatBRL(paidExpenses)} já pagos)`
       : `${expenseCount} em aberto ${isFiltered ? 'no filtro' : 'no período'}`;
 
-  // Card 3: Substitui o balanço antigo pelo Total do Mês (mostra o total mesmo de contas já pagas)
+  // Card 3: Total do Mês (mostra o total de despesas, mesmo de contas já pagas)
   const totalMonthEl = document.getElementById('kpiSavingsAmount');
   totalMonthEl.textContent = formatBRL(totalExpenses);
   totalMonthEl.className = 'kpi-value';
   document.getElementById('kpiSavingsRate').textContent =
     `${totalExpenseCount} conta(s) no total (${paidExpenseCount} pagas, ${expenseCount} a pagar)`;
+
+  // Card 4: Sobra do Mês (baseada nos valores totais do mês: Receitas - Total de despesas do mês)
+  const leftoverLabelEl = document.getElementById('kpiLeftoverLabel');
+  const leftoverValEl = document.getElementById('kpiLeftover');
+  const leftoverSubEl = document.getElementById('kpiLeftoverSub');
+  if (leftoverLabelEl && leftoverValEl && leftoverSubEl) {
+    leftoverLabelEl.textContent = selectedMonth === 'all' ? 'Sobra do Ano' : 'Sobra do Mês';
+    leftoverValEl.textContent = formatBRL(monthSummary.monthLeftover);
+    leftoverValEl.className = `kpi-value ${
+      monthSummary.monthLeftover > 0
+        ? 'positive-text'
+        : monthSummary.monthLeftover < 0
+        ? 'negative-text'
+        : ''
+    }`;
+
+    if (monthSummary.income === 0 && monthSummary.totalExpenses === 0) {
+      leftoverSubEl.textContent = 'Receitas − Total de despesas do mês';
+    } else if (monthSummary.monthLeftover >= 0) {
+      const pctText = monthSummary.income > 0 ? `${monthSummary.leftoverRate}% livre · ` : '';
+      leftoverSubEl.textContent = `${pctText}${formatBRL(monthSummary.income)} − ${formatBRL(monthSummary.totalExpenses)}`;
+    } else {
+      leftoverSubEl.textContent = `Falta no mês · ${formatBRL(monthSummary.income)} − ${formatBRL(monthSummary.totalExpenses)}`;
+    }
+  }
 
   const periodName =
     selectedMonth === 'all'

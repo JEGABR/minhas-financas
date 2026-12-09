@@ -20,7 +20,7 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=4.0" />
+  <link rel="stylesheet" href="styles.css?v=4.1" />
 </head>
 <body>
   <div class="app-layout">
@@ -235,7 +235,7 @@
            ABA 1: VISÃO GERAL
            ========================================== -->
       <div id="viewVisaoGeral" class="view-container">
-        <section class="kpi-grid kpi-grid-3" id="visao-geral">
+        <section class="kpi-grid" id="visao-geral">
           <article class="kpi-card kpi-income">
             <div class="kpi-top">
               <span class="kpi-label" id="kpiIncomeLabel">Receitas no Período</span>
@@ -258,7 +258,7 @@
             <div class="kpi-trend" id="kpiExpenseSubtext">0 em aberto</div>
           </article>
 
-          <article class="kpi-card kpi-summary">
+          <article class="kpi-card">
             <div class="kpi-top">
               <span class="kpi-label" id="kpiBalanceLabel">Total do Mês (Despesas)</span>
               <span class="kpi-icon kpi-icon-accent" aria-hidden="true">
@@ -267,6 +267,17 @@
             </div>
             <div class="kpi-value" id="kpiSavingsAmount">R$ 0,00</div>
             <div class="kpi-trend" id="kpiSavingsRate">0 contas no total (pagas e a pagar)</div>
+          </article>
+
+          <article class="kpi-card kpi-summary kpi-leftover">
+            <div class="kpi-top">
+              <span class="kpi-label" id="kpiLeftoverLabel">Sobra do Mês</span>
+              <span class="kpi-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="kpiLeftover">R$ 0,00</div>
+            <div class="kpi-trend" id="kpiLeftoverSub">Receitas − Total de despesas do mês</div>
           </article>
         </section>
 
@@ -812,6 +823,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=4.0"></script>
+  <script src="app.js?v=4.1"></script>
 </body>
 </html>
